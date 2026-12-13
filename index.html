@@ -17,7 +17,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 button.pri{background:var(--red);color:#fff}
 button.dark{background:var(--g);color:var(--lime)}
 header{background:var(--g);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 16px}
-header h1{font-size:20px;margin:0;flex:1;font-weight:800;line-height:1.1}
+header h1{font-size:20px;margin:0;flex:1;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sub{white-space:nowrap}
 header button{background:rgba(255,255,255,.14);color:#fff}
 nav{display:flex;background:var(--g);padding:0 8px}
 nav button{flex:1;background:none;color:#b9d6cc;border-radius:0;border-bottom:3px solid transparent}
@@ -61,13 +62,20 @@ label.f input,label.f select{width:100%;min-height:44px;border:1px solid var(--l
 .seg button[aria-pressed=true]{background:var(--g);color:var(--lime)}
 .note{background:var(--card);border-radius:10px;padding:12px;font-size:14px;color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--g);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:9;max-width:90vw}
+.seg.three{grid-template-columns:repeat(3,1fr);margin-bottom:12px}
+.seg button[aria-pressed=true]{background:var(--g);color:var(--lime)}
+ul.list li.grp{display:block;border:0;padding:16px 0 4px;font-weight:800;font-size:18px;color:var(--g)}
+:root[data-theme=dark] ul.list li.grp{color:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) ul.list li.grp{color:var(--lime)}}
+.kind{font-size:12px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-inline-start:6px;vertical-align:1px}
+.alert .same{width:100%;margin-bottom:8px;background:rgba(255,255,255,.2);color:#fff;text-align:start}
 .manual{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 16px}
 .manual input{flex:1 1 200px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink);font-size:16px}
 @media(prefers-reduced-motion:no-preference){.alert{animation:pop .2s ease-out}@keyframes pop{from{transform:scale(.96);opacity:.4}}}
 </style>
 </head>
 <body>
-<header><h1>소비기한 스캐너</h1><span id="cnt" class="sub" style="color:#cfe6dd"></span></header>
+<header><h1>소비기한 스캐너</h1><span id="cnt" class="sub" style="color:#cfe6dd"></span><button id="kindChip" aria-label="상품 종류 바꾸기"></button></header>
 <nav role="tablist">
   <button role="tab" data-tab="scan" aria-selected="true">스캔</button>
   <button role="tab" data-tab="list" aria-selected="false">임박 목록</button>
@@ -87,7 +95,8 @@ label.f input,label.f select{width:100%;min-height:44px;border:1px solid var(--l
     <button id="bShot">지금 인식</button>
   </div>
   <div class="manual">
-    <input id="mDate" type="datetime-local" aria-label="소비기한 직접 입력">
+    <input id="mDate" type="datetime-local" aria-label="소비기한 날짜와 시간 직접 입력">
+    <input id="mDay" type="date" aria-label="소비기한 날짜 직접 입력">
     <button id="bManual">날짜 직접 입력</button>
   </div>
 </section>
@@ -95,6 +104,11 @@ label.f input,label.f select{width:100%;min-height:44px;border:1px solid var(--l
 <section id="tab-list" hidden>
   <div class="pad">
     <h2 class="t">임박 상품</h2>
+    <div class="seg three" role="group" aria-label="목록 보기">
+      <button type="button" data-f="all">전체</button>
+      <button type="button" data-f="room">상온</button>
+      <button type="button" data-f="fresh">신선</button>
+    </div>
     <div class="ctl" style="padding:0 0 8px">
       <button id="bCopy">인수인계 복사</button>
       <button id="bClear">완료 항목 지우기</button>
@@ -106,6 +120,19 @@ label.f input,label.f select{width:100%;min-height:44px;border:1px solid var(--l
 <section id="tab-set" hidden>
   <div class="pad">
     <h2 class="t">설정</h2>
+    <label class="f"><span>상품 종류</span>
+      <div class="seg" role="group" aria-label="상품 종류">
+        <button id="kRoom" type="button">상온 (라면·과자·젤리)</button>
+        <button id="kFresh" type="button">신선 (도시락·김밥·우유)</button>
+      </div>
+      <small id="kindDesc"></small>
+    </label>
+    <div id="roomOpts">
+      <label class="f"><span>상온 임박 기준</span>
+        <select id="sRoom"></select>
+        <small>이 달 말일까지 소비기한이 끝나는 상품을 임박으로 기록해요.</small>
+      </label>
+    </div>
     <label class="f"><span>글자 인식 방식</span>
       <div class="seg" role="group" aria-label="글자 인식 방식">
         <button id="mLocal" type="button">휴대폰 안에서 (무료)</button>
@@ -136,7 +163,8 @@ label.f input,label.f select{width:100%;min-height:44px;border:1px solid var(--l
         <small>자동 스캔은 사진을 계속 보내서 요금이 쌓여요. 3초마다면 1시간에 1,200번이에요.</small>
       </label>
     </div>
-    <label class="f"><span>임박 기준</span>
+    <div id="freshOpts">
+    <label class="f"><span>신선 임박 기준</span>
       <select id="sTh">
         <option value="3">3시간 이내</option>
         <option value="6">6시간 이내</option>
@@ -152,6 +180,7 @@ label.f input,label.f select{width:100%;min-height:44px;border:1px solid var(--l
         <option value="0">월.일만 있어도 인정</option>
       </select>
     </label>
+    </div>
     <p class="note">기록은 이 휴대폰 브라우저에만 저장돼요. 브라우저 데이터를 지우면 함께 지워져요.</p>
   </div>
 </section>
@@ -166,8 +195,13 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-const S = Object.assign({ mode: 'local', key: '', model: 'claude-opus-5-5', auto: 0, th: 24, noYear: 1 }, load('fx-set', {}));
-let items = load('fx-items', []);
+const S = Object.assign({ kind: 'room', roomTh: 2, filter: 'all', mode: 'local', key: '', model: 'claude-opus-5-5', auto: 0, th: 24, noYear: 1 }, load('fx-set', {}));
+let items = load('fx-items', []).map(i => ({ kind: 'fresh', ...i }));
+let lastName = '', lastPrice = '';
+const KN = { room: '상온', fresh: '신선' };
+/* end of the month that is `n` months after this one */
+const monthEnd = n => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + n + 1, 0, 23, 59, 59); };
+const isNear = (t, kind) => kind === 'room' ? new Date(t) <= monthEnd(S.roomTh) : hoursLeft(t) <= S.th;
 let stream = null, busy = false, timer = null, pending = null, phase = 'date', lastHit = { k: '', t: 0 };
 let worker = null, workerLang = '';
 
@@ -181,6 +215,22 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.da
 
 /* ---------- settings ---------- */
 function renderSet() {
+  const room = S.kind === 'room';
+  $('kRoom').setAttribute('aria-pressed', room);
+  $('kFresh').setAttribute('aria-pressed', !room);
+  $('roomOpts').hidden = !room; $('freshOpts').hidden = room;
+  $('kindChip').textContent = KN[S.kind];
+  $('kindDesc').textContent = room
+    ? '날짜(연.월.일)만 읽고, 정한 달 말일까지 끝나는 상품을 기록해요.'
+    : '날짜와 시간을 읽고, 정한 시간 안에 끝나는 상품을 기록해요.';
+  $('sRoom').innerHTML = [0, 1, 2, 3, 5].map(n => {
+    const ms = Array.from({ length: n + 1 }, (_, i) => monthEnd(i).getMonth() + 1);
+    return `<option value="${n}">${ms[n]}월 말까지 (${ms.join('·')}월)</option>`;
+  }).join('');
+  $('sRoom').value = S.roomTh;
+  $('mDate').hidden = room; $('mDay').hidden = !room;
+  if (phase === 'date') $('hint').textContent = hintText();
+  document.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === S.filter));
   $('mLocal').setAttribute('aria-pressed', S.mode === 'local');
   $('mAI').setAttribute('aria-pressed', S.mode === 'ai');
   $('aiOpts').hidden = S.mode !== 'ai';
@@ -191,6 +241,13 @@ function renderSet() {
   $('sTh').value = S.th; $('sNoYear').value = S.noYear;
 }
 const setS = (k, v) => { S[k] = v; save('fx-set', S); renderSet(); restartLoop(); };
+const setKind = k => { if (pending) resetScan(); lastHit = { k: '', t: 0 }; lastName = ''; setS('kind', k); };
+$('kRoom').onclick = () => setKind('room');
+$('kFresh').onclick = () => setKind('fresh');
+$('kindChip').onclick = () => { setKind(S.kind === 'room' ? 'fresh' : 'room'); toast(KN[S.kind] + ' 모드로 바꿨어요'); };
+$('sRoom').onchange = e => { setS('roomTh', +e.target.value); renderList(); };
+document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { setS('filter', b.dataset.f); renderList(); });
+function hintText() { return `초록 칸 안에 ${S.kind === 'room' ? '소비기한 날짜' : '소비기한 날짜·시간'}를 맞춰 주세요`; }
 $('mLocal').onclick = () => setS('mode', 'local');
 $('mAI').onclick = () => setS('mode', 'ai');
 $('sKey').onchange = e => setS('key', e.target.value.trim());
@@ -276,7 +333,7 @@ async function claude(cv, kind) {
   const client = new Anthropic({ apiKey: S.key, dangerouslyAllowBrowser: true });
   const data = cv.toDataURL('image/jpeg', 0.85).split(',')[1];
   const ask = kind === 'date'
-    ? `편의점 상품 포장에 인쇄된 소비기한(유통기한) 날짜와 시간을 읽어 주세요. 오늘은 ${new Date().toLocaleDateString('ko-KR')}입니다. 제조일자는 무시하고 소비기한만 읽으세요. 날짜가 안 보이거나 확실하지 않으면 found를 false로 하세요. 다른 말 없이 JSON 한 줄만 답하세요: {"found":true,"date":"YYYY-MM-DD","time":"HH:MM 또는 null"}`
+    ? `편의점 ${S.kind === 'room' ? '상온 상품(라면, 과자, 젤리 등)' : '신선식품(도시락, 김밥 등)'} 포장에 인쇄된 소비기한(유통기한)을 읽어 주세요. 오늘은 ${new Date().toLocaleDateString('ko-KR')}입니다. 제조일자는 무시하고 소비기한만 읽으세요. 연도와 월만 있고 일이 없으면 그 달의 마지막 날로 적으세요. 날짜가 안 보이거나 확실하지 않으면 found를 false로 하세요. 다른 말 없이 JSON 한 줄만 답하세요: {"found":true,"date":"YYYY-MM-DD","time":"HH:MM 또는 null"}`
     : '편의점 진열대 가격표 사진입니다. 상품명과 판매가를 읽어 주세요. 다른 말 없이 JSON 한 줄만 답하세요: {"name":"상품명","price":"숫자만 또는 null"}';
   let res;
   try {
@@ -304,7 +361,7 @@ async function claude(cv, kind) {
 }
 
 /* ---------- date parsing ---------- */
-function parseDates(raw) {
+function parseDates(raw, kind = S.kind) {
   const t = raw.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1').replace(/[,·]/g, '.').replace(/\s+/g, ' ');
   const now = new Date(), Y = now.getFullYear(), out = [];
   const mk = (y, mo, d, h, mi) => {
@@ -312,14 +369,23 @@ function parseDates(raw) {
     const dt = new Date(y, mo - 1, d, h, mi);
     if (dt.getMonth() !== mo - 1) return;
     const days = (dt - now) / 864e5;
-    if (days < -30 || days > 1100) return;
+    if (days < -60 || days > 1100) return;
     out.push(dt);
   };
   const full = /(20)?(\d{2})\s?[.\-\/년]\s?(\d{1,2})\s?[.\-\/월]\s?(\d{1,2})\s?일?(?:\s*(\d{1,2})\s?[:시]\s?(\d{2})?)?/g;
   let m;
   while ((m = full.exec(t))) {
-    const has = m[5] != null;
+    const has = m[5] != null && kind === 'fresh';
     mk(2000 + +m[2], +m[3], +m[4], has ? +m[5] : 23, has ? +(m[6] || 0) : 59);
+  }
+  if (kind === 'room') {
+    /* some shelf-stable packs print only year and month, e.g. 2027.02 → end of that month */
+    if (!out.length) {
+      const ym = /20(\d{2})\s?[.\-\/년]\s?(\d{1,2})(?!\d)(?!\s?[.\-\/월]\s?\d)/g;
+      while ((m = ym.exec(t))) { const y = 2000 + +m[1], mo = +m[2]; if (mo >= 1 && mo <= 12) mk(y, mo, new Date(y, mo, 0).getDate(), 23, 59); }
+    }
+    out.sort((a, b) => a - b);
+    return out;
   }
   if (!out.length) {
     const short = /(\d{1,2})\s?[.\/월]\s?(\d{1,2})\s?일?(?:\s*(\d{1,2})\s?[:시]\s?(\d{2})?)?/g;
@@ -358,7 +424,7 @@ async function tick(manual) {
       const r = await claude(cv, 'date');
       if (r && r.found && r.date) {
         const [y, mo, d] = r.date.split('-').map(Number);
-        const [h, mi] = (r.time && /\d/.test(r.time) ? r.time : '23:59').split(':').map(Number);
+        const [h, mi] = (S.kind === 'fresh' && r.time && /\d/.test(r.time) ? r.time : '23:59').split(':').map(Number);
         dt = new Date(y, mo - 1, d, h, mi || 0);
         if (isNaN(dt)) dt = null;
       }
@@ -380,11 +446,11 @@ $('bShot').onclick = () => {
 
 function hoursLeft(dt) { return (new Date(dt) - Date.now()) / 36e5; }
 function onDate(dt, manual) {
-  const h = hoursLeft(dt), k = dt.getTime();
-  if (h > S.th) { if (manual) toast(`${fmt(dt)} · 아직 여유 있어요 (${left(dt)})`); return; }
+  const k = dt.getTime();
+  if (!isNear(dt, S.kind)) { if (manual) toast(`${fmt(dt, S.kind)} · 아직 여유 있어요 (${left(dt, S.kind)})`); return; }
   if (!manual && lastHit.k === k && Date.now() - lastHit.t < 15000) return;
   lastHit = { k, t: Date.now() };
-  pending = { exp: k };
+  pending = { exp: k, kind: S.kind };
   navigator.vibrate?.([200, 80, 200]);
   phase = 'tag';
   $('box').classList.add('tag');
@@ -396,10 +462,11 @@ function onDate(dt, manual) {
 }
 function renderAlert(name = '', price = '') {
   if (!pending) { $('alertBox').innerHTML = ''; return; }
-  const exp = hoursLeft(pending.exp) < 0;
+  const exp = hoursLeft(pending.exp) < 0, kd = pending.kind;
   $('alertBox').innerHTML = `<div class="alert ${exp ? 'exp' : ''}">
-    <h2>${exp ? '기한 지남' : left(pending.exp) + ' 남음'}</h2>
-    <p>소비기한 ${fmt(pending.exp)}</p>
+    <h2>${exp ? '기한 지남' : kd === 'room' ? left(pending.exp, kd) : left(pending.exp, kd) + ' 남음'}</h2>
+    <p>${KN[kd]} · 소비기한 ${fmt(pending.exp, kd)}</p>
+    ${lastName && !name ? `<button class="same" id="aSame">방금 기록한 상품과 같아요: ${esc(lastName)}</button>` : ''}
     <input id="aName" placeholder="상품명 (가격표 촬영하면 자동으로 채워져요)" value="${esc(name)}">
     <input id="aPrice" inputmode="numeric" placeholder="가격 (선택)" value="${esc(price)}">
     <div class="row">
@@ -407,16 +474,19 @@ function renderAlert(name = '', price = '') {
       <button id="aSkip">건너뛰기</button>
     </div></div>`;
   $('aSave').onclick = () => {
-    items.push({ id: Date.now(), name: $('aName').value.trim() || '이름 없는 상품', price: $('aPrice').value.replace(/[^\d]/g, ''), exp: pending.exp, at: Date.now(), done: false });
+    const nm = $('aName').value.trim();
+    items.push({ id: Date.now(), kind: pending.kind, name: nm || '이름 없는 상품', price: $('aPrice').value.replace(/[^\d]/g, ''), exp: pending.exp, at: Date.now(), done: false });
+    if (nm) { lastName = nm; lastPrice = $('aPrice').value; }
     save('fx-items', items); updCount();
     toast('저장했어요'); resetScan();
   };
   $('aSkip').onclick = resetScan;
+  if ($('aSame')) $('aSame').onclick = () => { $('aName').value = lastName; $('aPrice').value = lastPrice; $('aSame').remove(); };
 }
 function resetScan() {
   pending = null; phase = 'date';
   $('box').classList.remove('tag');
-  $('hint').textContent = '초록 칸 안에 소비기한 글자를 맞춰 주세요';
+  $('hint').textContent = hintText();
   $('bShot').textContent = '지금 인식'; $('bShot').classList.remove('pri');
   renderAlert();
   if (stream) { status('스캔 중이에요'); restartLoop(); }
@@ -449,9 +519,10 @@ async function readTag() {
 
 /* manual entry */
 $('bManual').onclick = () => {
-  const v = $('mDate').value; if (!v) { toast('날짜와 시간을 먼저 골라 주세요'); return; }
-  const dt = new Date(v);
-  pending = { exp: dt.getTime() }; phase = 'tag';
+  const room = S.kind === 'room', v = room ? $('mDay').value : $('mDate').value;
+  if (!v) { toast(room ? '날짜를 먼저 골라 주세요' : '날짜와 시간을 먼저 골라 주세요'); return; }
+  const dt = room ? new Date(v + 'T23:59') : new Date(v);
+  pending = { exp: dt.getTime(), kind: S.kind }; phase = 'tag';
   $('box').classList.add('tag'); clearTimeout(timer);
   $('hint').textContent = '노란 칸 안에 이 상품의 가격표를 맞춰 주세요';
   $('bShot').textContent = '가격표 촬영'; $('bShot').classList.add('pri');
@@ -459,23 +530,43 @@ $('bManual').onclick = () => {
 };
 
 /* ---------- list ---------- */
-function fmt(t) { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
-function left(t) {
+const p2 = n => String(n).padStart(2, '0');
+function fmt(t, kind = S.kind) {
+  const d = new Date(t);
+  return kind === 'room' ? `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}` : `${d.getMonth() + 1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+}
+/* whole calendar days from today to the expiry date */
+function daysLeft(t) { const d = new Date(t), n = new Date(); return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); }
+function left(t, kind = S.kind) {
   const h = hoursLeft(t);
   if (h < 0) return '지남';
+  if (kind === 'room') { const n = daysLeft(t); return n <= 0 ? '오늘까지' : 'D-' + n; }
   if (h < 1) return Math.max(1, Math.round(h * 60)) + '분';
   if (h < 48) return Math.floor(h) + '시간';
   return Math.floor(h / 24) + '일';
 }
-function cls(t) { const h = hoursLeft(t); return h < 0 ? 'b-exp' : h < 3 ? 'b-hot' : h <= S.th ? 'b-warm' : 'b-ok'; }
+function cls(t, kind) {
+  const h = hoursLeft(t);
+  if (h < 0) return 'b-exp';
+  if (kind === 'room') { const n = daysLeft(t); return n <= 7 ? 'b-hot' : isNear(t, 'room') ? 'b-warm' : 'b-ok'; }
+  return h < 3 ? 'b-hot' : h <= S.th ? 'b-warm' : 'b-ok';
+}
+const shown = () => items.filter(i => S.filter === 'all' || i.kind === S.filter);
+const ym = t => { const d = new Date(t); return `${d.getFullYear()}년 ${d.getMonth() + 1}월`; };
 function renderList() {
   items.sort((a, b) => (a.done - b.done) || (a.exp - b.exp));
-  $('list').innerHTML = items.length ? items.map(it => `
+  const list = shown();
+  let prev = '';
+  $('list').innerHTML = list.length ? list.map(it => {
+    const g = it.done ? '폐기 완료' : ym(it.exp), head = g !== prev ? `<li class="grp">${g}</li>` : '';
+    prev = g;
+    return `${head}
     <li class="${it.done ? 'done' : ''}">
-      <span class="badge ${cls(it.exp)}">${left(it.exp)}</span>
-      <div><div class="nm">${esc(it.name)}</div><div class="sub">기한 ${fmt(it.exp)}${it.price ? ' · ' + (+it.price).toLocaleString('ko-KR') + '원' : ''}</div></div>
+      <span class="badge ${cls(it.exp, it.kind)}">${left(it.exp, it.kind)}</span>
+      <div><div class="nm">${esc(it.name)}${S.filter === 'all' ? `<span class="kind">${KN[it.kind]}</span>` : ''}</div><div class="sub">기한 ${fmt(it.exp, it.kind)}${it.price ? ' · ' + (+it.price).toLocaleString('ko-KR') + '원' : ''}</div></div>
       <div class="acts"><button data-done="${it.id}">${it.done ? '되돌리기' : '폐기 완료'}</button><button data-del="${it.id}" aria-label="삭제">삭제</button></div>
-    </li>`).join('') : '<li class="empty" style="display:block">아직 기록한 임박 상품이 없어요.</li>';
+    </li>`;
+  }).join('') : '<li class="empty" style="display:block">아직 기록한 임박 상품이 없어요.</li>';
   updCount();
 }
 $('list').onclick = e => {
@@ -487,8 +578,14 @@ $('list').onclick = e => {
 };
 $('bClear').onclick = () => { items = items.filter(i => !i.done); save('fx-items', items); renderList(); };
 $('bCopy').onclick = async () => {
-  const live = items.filter(i => !i.done);
-  const txt = live.length ? '[소비기한 임박 상품]\n' + live.map(i => `- ${i.name} : ${fmt(i.exp)} (${left(i.exp)}${hoursLeft(i.exp) < 0 ? '' : ' 남음'})`).join('\n') : '임박 상품 없음';
+  const live = shown().filter(i => !i.done);
+  const title = S.filter === 'all' ? '' : KN[S.filter] + ' ';
+  let prev = '';
+  const txt = live.length ? `[${title}소비기한 임박 상품]` + live.map(i => {
+    const g = ym(i.exp), head = g !== prev ? `\n\n${g}` : '';
+    prev = g;
+    return `${head}\n- ${i.name} : ${fmt(i.exp, i.kind)} (${left(i.exp, i.kind)}${i.kind === 'fresh' && hoursLeft(i.exp) >= 0 ? ' 남음' : ''})`;
+  }).join('') : '임박 상품 없음';
   try { await navigator.clipboard.writeText(txt); toast('복사했어요. 메신저에 붙여 넣으세요'); } catch { toast('복사하지 못했어요'); }
 };
 function updCount() { const n = items.filter(i => !i.done).length; $('cnt').textContent = n ? `임박 ${n}개` : ''; }
