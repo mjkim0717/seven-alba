@@ -10,9 +10,12 @@
   const K = { key: 'gm-key', quick: 'gm-quick', main: 'gm-main', shared: 'gm-shared' };
   const get = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
   const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch { return false; } };
-  const FALLBACK = { quick: 'gemini-2.5-flash-lite', main: 'gemini-2.5-flash' };
+  /* both default to Flash-Lite: on the free tier Flash allows only about 20 requests a day for everyone sharing the key */
+  const FALLBACK = { quick: 'gemini-2.5-flash-lite', main: 'gemini-2.5-flash-lite' };
   const model = tier => (tier === 'quick' ? get(K.quick) || FALLBACK.quick : get(K.main) || FALLBACK.main).replace(/^models\//, '');
 
+  /* once: forget the model picked automatically under the old default (Flash), so it follows the new one */
+  if (!get('gm-pick2')) { put(K.main, null); put('gm-pick2', '1'); }
   /* a shared key unlocked from an older vault (the owner changed the key or the password) is dropped */
   if (get(K.shared) && get(K.shared) !== VAULT.slice(-24)) { put(K.key, null); put(K.shared, null); }
 
@@ -35,12 +38,33 @@
   }
   const hasVault = /^gv1\./.test(VAULT);
 
+  async function listModels(key) {
+    const res = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } });
+    if (!res.ok) { let m = ''; try { m = (await res.json())?.error?.message || ''; } catch {} throw fail(res.status === 429 ? 'rate_limited' : 'bad_key', m); }
+    const j = await res.json();
+    /* only Flash and Flash-Lite: they have a free tier; Pro models mostly do not */
+    return (j.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini.*flash/i.test(m.name) && !/tts|image|audio|live|embed|thinking/i.test(m.name))
+      .map(m => ({ id: m.name.replace(/^models\//, ''), label: m.displayName || m.name }));
+  }
+  /* newest stable model of a family: higher version first, previews and experiments last */
+  const pick = (list, re, not) => list.filter(m => re.test(m.id) && !(not && not.test(m.id)))
+    .sort((a, b) => (/preview|exp/.test(a.id) - /preview|exp/.test(b.id)) || (parseFloat(b.id.match(/\d+(\.\d+)?/)?.[0] || 0) - parseFloat(a.id.match(/\d+(\.\d+)?/)?.[0] || 0)))[0]?.id;
+
   /* ---------- Gemini ---------- */
   const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
   const fail = (code, message) => Object.assign(new Error(message || code), { code });
 
+  /* a device that never opened the settings (a coworker's) picks the newest Flash-Lite once, from the key's model list */
+  let picking = null;
+  const ensureModels = key => (get(K.quick) && get(K.main)) ? null : (picking ||= listModels(key).then(list => {
+    const lite = pick(list, /flash-lite/);
+    if (lite) { if (!get(K.quick)) put(K.quick, lite); if (!get(K.main)) put(K.main, lite); }
+  }).catch(() => {}).finally(() => { picking = null; }));
+
   async function ask(prompt, opts = {}) {
     const key = get(K.key); if (!key) throw fail('not_granted', 'API 키가 없어요');
+    await ensureModels(key);
     const parts = [{ text: prompt }];
     for (const b of opts.images || []) parts.push({ inline_data: { mime_type: b.type || 'image/jpeg', data: await b64(b) } });
     const res = await fetch(`${API}/models/${encodeURIComponent(model(opts.modelTier))}:generateContent`, {
@@ -63,19 +87,6 @@
   window.claude = { use: async name => name === 'sample' ? (get(K.key) ? sample : null) : null };
 
   /* ---------- dialogs ---------- */
-  async function listModels(key) {
-    const res = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } });
-    if (!res.ok) { let m = ''; try { m = (await res.json())?.error?.message || ''; } catch {} throw fail(res.status === 429 ? 'rate_limited' : 'bad_key', m); }
-    const j = await res.json();
-    /* only Flash and Flash-Lite: they have a free tier; Pro models mostly do not */
-    return (j.models || [])
-      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini.*flash/i.test(m.name) && !/tts|image|audio|live|embed|thinking/i.test(m.name))
-      .map(m => ({ id: m.name.replace(/^models\//, ''), label: m.displayName || m.name }));
-  }
-  /* newest stable model of a family: higher version first, previews and experiments last */
-  const pick = (list, re, not) => list.filter(m => re.test(m.id) && !(not && not.test(m.id)))
-    .sort((a, b) => (/preview|exp/.test(a.id) - /preview|exp/.test(b.id)) || (parseFloat(b.id.match(/\d+(\.\d+)?/)?.[0] || 0) - parseFloat(a.id.match(/\d+(\.\d+)?/)?.[0] || 0)))[0]?.id;
-
   document.addEventListener('DOMContentLoaded', () => {
     const $ = id => document.getElementById(id), dlg = $('gmDlg'), lk = $('gmLock');
     const reload = (msgEl, text) => { msgEl.textContent = text; setTimeout(() => location.reload(), 400); };
@@ -118,7 +129,7 @@
         const list = await listModels(key);
         if (!list.length) throw fail('error', '쓸 수 있는 모델이 없어요');
         fill($('gmQuick'), list, get(K.quick) || pick(list, /flash-lite/) || FALLBACK.quick);
-        fill($('gmMain'), list, get(K.main) || pick(list, /flash/, /lite/) || FALLBACK.main);
+        fill($('gmMain'), list, get(K.main) || pick(list, /flash-lite/) || FALLBACK.main);
         $('gmMsg').textContent = quiet ? (shared() ? '같이 쓰는 키로 연결돼 있어요.' : '연결돼 있어요.') : '';
         return true;
       } catch (e) {
