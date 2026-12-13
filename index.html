@@ -3,597 +3,1408 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>소비기한 스캐너</title>
-<meta name="theme-color" content="#00463c">
+<title>럭키세븐 알바노트</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1714);--ink:light-dark(#12201c,#e9f2ee);--mut:light-dark(#5a6b66,#9db0aa);--line:light-dark(#dde5e2,#24332f);--card:light-dark(#f3f7f5,#14221e);--g:#00463c;--lime:#e6f5c8;--red:#ff6f59;--amber:#f2b33d}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1714);--ink:light-dark(#12201c,#e9f2ee);--mut:light-dark(#5a6b66,#9db0aa);--line:light-dark(#dde5e2,#24332f);--card:light-dark(#f1f6f3,#14221e);--field:light-dark(#fff,#0f1b18);--hd:light-dark(#00463c,#e6f5c8);--g:#00463c;--lime:#e6f5c8;--red:#ff6f59;--amber:#f2b33d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-button,input,select{font:inherit}
+button,input{font:inherit}
 button{min-height:44px;border:0;border-radius:10px;padding:0 16px;font-weight:600;cursor:pointer;background:var(--card);color:var(--ink)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-button.pri{background:var(--red);color:#fff}
-button.dark{background:var(--g);color:var(--lime)}
-header{background:var(--g);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 16px}
-header h1{font-size:20px;margin:0;flex:1;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .sub{white-space:nowrap}
-header button{background:rgba(255,255,255,.14);color:#fff}
-nav{display:flex;background:var(--g);padding:0 8px}
-nav button{flex:1;background:none;color:#b9d6cc;border-radius:0;border-bottom:3px solid transparent}
-nav button[aria-selected=true]{color:#fff;border-bottom-color:var(--red)}
-main{max-width:720px;margin:0 auto}
-section[hidden]{display:none}
-.cam{position:relative;background:#000;aspect-ratio:3/4;max-height:62vh;width:100%;overflow:hidden}
-.cam video{width:100%;height:100%;object-fit:cover;display:block}
-.box{position:absolute;left:8%;right:8%;top:36%;height:28%;border:3px solid var(--lime);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
-.box.tag{top:30%;height:40%;border-color:var(--amber)}
-.hint{position:absolute;left:0;right:0;top:12px;text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 4px #000;padding:0 12px}
-.stat{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(0,0,0,.6);color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;min-height:40px}
-.stat b{color:var(--lime)}
-.ctl{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap}
-.ctl button{flex:1 1 140px}
-.alert{margin:0 16px 16px;border-radius:14px;background:var(--red);color:#fff;padding:16px}
-.alert.exp{background:#b3261e}
-.alert h2{margin:0 0 4px;font-size:26px;line-height:1.1}
-.alert p{margin:0 0 12px}
-.alert input{width:100%;min-height:44px;border-radius:10px;border:0;padding:0 12px;margin-bottom:8px;font-size:16px;color:#12201c;background:#fff}
-.alert .row{display:flex;gap:8px;flex-wrap:wrap}
-.alert .row button{flex:1 1 120px;background:#fff;color:#7a1d10}
-.alert .row button.pri{background:var(--g);color:var(--lime)}
-.pad{padding:16px}
-h2.t{font-size:24px;margin:0 0 12px;line-height:1.1}
-ul.list{list-style:none;margin:0;padding:0}
-ul.list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.badge{font-weight:800;font-size:14px;border-radius:8px;padding:4px 8px;white-space:nowrap;text-align:center;min-width:64px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,label.shot:focus-within{outline:3px solid var(--red);outline-offset:2px}
+header{background:var(--g);color:#fff}
+header .in{max-width:720px;margin:0 auto;padding:16px 16px 18px;display:flex;align-items:flex-end;gap:12px}
+header h1{margin:0;font-size:clamp(22px,7vw,32px);line-height:1.05;font-weight:800;flex:1;white-space:nowrap}
+header .n{color:var(--lime);font-weight:800;font-size:15px;white-space:nowrap}
+main{max-width:720px;margin:0 auto;padding:0 16px 40px}
+.new{background:var(--g);margin:0 -16px;padding:0 16px 20px;color:#fff}
+label.shot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:150px;border-radius:16px;border:2px dashed rgba(230,245,200,.6);background:rgba(255,255,255,.06);cursor:pointer;text-align:center;padding:16px}
+label.shot b{font-size:22px;color:var(--lime)}
+label.shot span{font-size:14px;color:#cfe6dd}
+label.shot input{position:absolute;opacity:0;width:1px;height:1px}
+label.shot svg{width:40px;height:40px}
+.pick{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:0 4px;font-size:14px;color:#cfe6dd;text-decoration:underline;cursor:pointer}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.pick:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.thumbs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.thumbs div{position:relative}
+.thumbs img{width:88px;height:88px;object-fit:cover;border-radius:10px;display:block}
+.thumbs button{position:absolute;top:-8px;right:-8px;min-height:28px;width:28px;padding:0;border-radius:50%;background:#fff;color:#12201c;font-size:16px;line-height:1}
+.ai{width:100%;margin-top:10px;background:var(--red);color:#fff;font-size:17px}
+.msg{min-height:22px;margin:8px 0 0;font-size:14px;color:#cfe6dd}
+.form{display:grid;gap:10px;margin-top:12px}
+nav.tabs{max-width:720px;margin:0 auto;padding:0 8px;display:flex}
+nav.tabs button{flex:1;background:none;color:#b9d6cc;border-radius:0;border-bottom:3px solid transparent;font-size:16px}
+nav.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--red)}
+.new .lead{margin:12px 0 4px;color:#cfe6dd;font-size:15px}
+.mt{margin-top:12px}
+.wide{width:100%;margin-top:8px}
+.btn{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;border-radius:12px;font-weight:600;cursor:pointer;padding:6px 12px;flex:1 1 150px}
+.btn input,.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.btn.cam{background:var(--lime);color:var(--g)}
+.btn.alt{background:rgba(255,255,255,.12);color:#fff}
+.btn:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding-top:12px}
+.chips button{min-height:38px;border-radius:20px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;padding:0 14px}
+.chips button[aria-pressed=true]{background:var(--lime);color:var(--g)}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.sum div{background:rgba(255,255,255,.08);border-radius:10px;padding:8px;text-align:center}
+.sum b{display:block;font-size:22px;color:var(--lime);line-height:1.2}
+.sum span{font-size:12px;color:#cfe6dd}
+.sum .bad b{color:var(--red)}
+.review{background:#fff;color:#12201c;border-radius:12px;padding:12px;margin-top:8px}
+.review h3{margin:0 0 6px;font-size:17px}
+.review p{margin:0 0 8px;font-size:14px;color:#5a6b66}
+.review ul{margin:0 0 10px}
+.review li{display:grid;grid-template-columns:minmax(0,1fr) 72px 44px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #e3ebe8}
+.review li.unsure{background:#fff4dc}
+.review li.gone{background:#eef1f0;opacity:.55}
+.review li.gone > div{text-decoration:line-through}
+.review li.gone input[type=number]{visibility:hidden}
+.review .rx{min-height:44px;width:44px;padding:0;font-size:20px;background:#e3ebe8;color:#12201c}
+.review .rxall{width:100%;margin:0 0 8px;background:#e3ebe8;color:#12201c}
+.review li small{display:block;color:#8a6d1a;font-size:12px}
+.review select,.review input{width:100%;min-height:40px;border:1px solid #cfd9d5;border-radius:8px;padding:0 8px;font-size:16px;background:#fff;color:#12201c}
+.review .row button{flex:1 1 120px}
+.review .ok{background:var(--g);color:var(--lime)}
+li.ti{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+li.ti .tn{font-weight:600;overflow-wrap:anywhere}
+li.ti .tn .sub{font-weight:400}
+li.ti .tn input{width:58px;min-height:32px;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:15px;background:var(--field);color:var(--ink)}
+li.ti .ctrs{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+.ctr{display:flex;align-items:center;gap:4px}
+.ctr span{font-size:13px;color:var(--mut);width:30px}
+.ctr button{min-height:40px;width:40px;padding:0;font-size:20px}
+.ctr input{width:52px;min-height:40px;text-align:center;border:1px solid var(--line);border-radius:8px;font-size:17px;font-weight:700;background:var(--field);color:var(--ink)}
+.res{font-weight:800;font-size:15px;white-space:nowrap;text-align:end}
+.res.bad{color:#d0321f}.res.ok{color:light-dark(#1d7a4f,#8fdcb0)}.res.todo{color:var(--mut);font-weight:600}
+ul#tBad li{padding:8px 0;border-bottom:1px solid var(--line);font-weight:600}
+ul#tBad li b{color:#d0321f}
+ul#tBad li small.swap{display:block;font-weight:400;font-size:13px;color:light-dark(#1d5fa8,#8cc4ff);margin-top:2px}
+button.undo{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;min-height:48px;max-width:calc(100% - 28px);border-radius:24px;padding:0 18px;background:var(--g);color:var(--lime);box-shadow:0 4px 14px rgba(0,0,0,.3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{padding-bottom:80px}
+details.rules{margin-top:14px;background:rgba(255,255,255,.08);border-radius:12px;padding:0 12px}
+details.rules summary{min-height:48px;display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer}
+details.rules summary small{font-weight:400;color:#cfe6dd}
+details.rules p{margin:0 0 8px;font-size:14px;color:#cfe6dd}
+#rulesList li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.15);font-size:15px}
+#rulesList li small{display:block;color:#cfe6dd;font-size:12px}
+#rulesList li button{min-height:40px;background:rgba(255,255,255,.12);color:#fff}
+#rulesList li.empty{display:block;color:#cfe6dd}
+#rulesList li.empty button{display:block;margin:8px 0 4px;background:var(--lime);color:var(--g)}
+.rform{display:grid;gap:8px;padding:10px 0 12px}
+.rform label{display:grid;gap:4px;font-size:14px;color:#cfe6dd}
+.rform input,.rform select{min-height:44px;border:0;border-radius:8px;padding:0 10px;font-size:16px;background:#fff;color:#12201c}
+.rform .ok{background:var(--lime);color:var(--g)}
+.review small.var{color:#1d5fa8}
+.review label.learn{display:flex;gap:6px;align-items:center;font-size:13px;color:#5a6b66;margin-top:4px}
+.review label.addto{color:#1d5fa8}
+.review label.learn input{width:18px;min-height:18px}
+header #gear{background:none;color:#fff;font-size:24px;min-height:44px;width:44px;padding:0;margin-left:6px}
+dialog.gm{border:0;border-radius:16px;padding:20px;max-width:380px;width:calc(100% - 32px);background:var(--card,#fff);color:var(--ink,#12201c)}
+dialog.gm::backdrop{background:rgba(0,0,0,.55)}
+dialog.gm h3{margin:0 0 8px;font-size:19px}
+dialog.gm p{margin:0 0 10px;font-size:14px;line-height:1.5}
+dialog.gm a{color:inherit;font-weight:700}
+dialog.gm label{display:grid;gap:4px;margin-bottom:10px;font-size:14px;font-weight:600}
+dialog.gm label small{font-weight:400;color:var(--mut)}
+dialog.gm input,dialog.gm select{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:16px;background:var(--field);color:var(--ink);width:100%}
+dialog.gm .row{display:flex;gap:8px}
+dialog.gm .row button{flex:1;min-height:48px}
+dialog.gm .ok{background:var(--g);color:var(--lime)}
+dialog.gm .gm-msg{min-height:1.5em;font-weight:600}
+dialog.gm .gm-note{font-size:12px;color:var(--mut);margin-top:10px}
+button.danger{background:#d0321f;color:#fff}
+dialog#wipeDlg{border:0;border-radius:16px;padding:20px;max-width:340px;width:calc(100% - 40px);background:var(--card,#fff);color:var(--ink,#12201c)}
+dialog#wipeDlg::backdrop{background:rgba(0,0,0,.55)}
+dialog#wipeDlg h3{margin:0 0 8px;font-size:19px}
+dialog#wipeDlg p{margin:0 0 8px;font-size:15px;line-height:1.5}
+dialog#wipeDlg .warn{color:#d0321f;font-weight:700}
+dialog#wipeDlg .row{display:flex;gap:8px;margin-top:14px}
+dialog#wipeDlg .row button{flex:1;min-height:48px}
+.pick-order{background:#fff;color:#12201c;border-radius:12px;padding:12px;display:grid;gap:8px}
+.pick-order p{margin:0;font-size:14px}
+.pick-order button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;background:var(--lime);color:var(--g);text-align:start;min-height:56px}
+.pick-order button b{font-size:18px}
+.pick-order button span{font-size:13px;font-weight:400}
+.form label small{font-weight:400;opacity:.8}
+.form label{display:block;font-size:14px;font-weight:600;color:#cfe6dd}
+.form input{display:block;width:100%;margin-top:4px;min-height:46px;border:0;border-radius:10px;padding:0 12px;font-size:16px;background:#fff;color:#12201c}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(255,255,255,.08);padding:4px;border-radius:12px}
+.seg button{background:none;color:#cfe6dd;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--lime);color:var(--g)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1 1 140px}
+.save{background:var(--lime);color:var(--g);font-size:17px}
+.ghost{background:rgba(255,255,255,.12);color:#fff}
+h2{font-size:24px;line-height:1.1;margin:24px 0 12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.bar .seg{background:var(--card);flex:1 1 220px;grid-template-columns:repeat(3,1fr)}
+.bar .seg button{color:var(--mut)}
+.bar .seg button[aria-pressed=true]{background:var(--g);color:var(--lime)}
+.bar>button{flex:1 1 120px}
+ul{list-style:none;margin:0;padding:0}
+li.sec{display:flex;justify-content:space-between;align-items:baseline;margin-top:20px;padding:10px 12px;border-radius:10px;background:var(--g);color:var(--lime);font-weight:800;font-size:19px}
+li.sec span{font-size:15px}
+li.sec.waste{background:#b3261e;color:#fff}
+li.grp.warn{color:#b3261e}
+.b-gone{background:var(--card);color:var(--mut)}
+.acts button.urge{background:#b3261e;color:#fff}
+li.grp{font-weight:800;font-size:18px;color:var(--hd);padding:18px 0 4px}
+li.it{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.badge{font-weight:800;font-size:14px;border-radius:8px;padding:4px 8px;white-space:nowrap;text-align:center;min-width:66px}
 .b-exp{background:#b3261e;color:#fff}.b-hot{background:var(--red);color:#fff}.b-warm{background:var(--amber);color:#2b1d00}.b-ok{background:var(--lime);color:var(--g)}
 .nm{font-weight:600;overflow-wrap:anywhere}
+.tag{font-size:12px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-inline-start:6px;vertical-align:1px}
 .sub{color:var(--mut);font-size:14px}
+.acts{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
+.acts button{min-height:38px;font-size:14px;padding:0 12px}
 li.done .nm{text-decoration:line-through;color:var(--mut)}
-li .acts{display:flex;gap:6px;grid-column:2;flex-wrap:wrap}
-li .acts button{padding:0 10px;font-size:14px}
-.empty{color:var(--mut);padding:24px 0}
-label.f{display:block;margin:0 0 16px}
-label.f span{display:block;font-weight:600;margin-bottom:6px}
-label.f small{display:block;color:var(--mut);font-size:14px;margin-top:4px}
-label.f input,label.f select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink);font-size:16px}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.seg button[aria-pressed=true]{background:var(--g);color:var(--lime)}
-.note{background:var(--card);border-radius:10px;padding:12px;font-size:14px;color:var(--mut)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--g);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:9;max-width:90vw}
-.seg.three{grid-template-columns:repeat(3,1fr);margin-bottom:12px}
-.seg button[aria-pressed=true]{background:var(--g);color:var(--lime)}
-ul.list li.grp{display:block;border:0;padding:16px 0 4px;font-weight:800;font-size:18px;color:var(--g)}
-:root[data-theme=dark] ul.list li.grp{color:var(--lime)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) ul.list li.grp{color:var(--lime)}}
-.kind{font-size:12px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-inline-start:6px;vertical-align:1px}
-.alert .same{width:100%;margin-bottom:8px;background:rgba(255,255,255,.2);color:#fff;text-align:start}
-.manual{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 16px}
-.manual input{flex:1 1 200px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink);font-size:16px}
-@media(prefers-reduced-motion:no-preference){.alert{animation:pop .2s ease-out}@keyframes pop{from{transform:scale(.96);opacity:.4}}}
+.empty{color:var(--mut);padding:20px 0}
+.note{font-size:14px;color:var(--mut);margin-top:16px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:9;max-width:90vw}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){li.it{animation:in .2s ease-out}@keyframes in{from{opacity:.3}}}
 </style>
 </head>
 <body>
-<header><h1>소비기한 스캐너</h1><span id="cnt" class="sub" style="color:#cfe6dd"></span><button id="kindChip" aria-label="상품 종류 바꾸기"></button></header>
-<nav role="tablist">
-  <button role="tab" data-tab="scan" aria-selected="true">스캔</button>
-  <button role="tab" data-tab="list" aria-selected="false">임박 목록</button>
-  <button role="tab" data-tab="set" aria-selected="false">설정</button>
-</nav>
+<header><div class="in"><h1>럭키세븐 알바노트</h1><span class="n" id="cnt"></span><button id="gear" aria-label="제미나이 설정">⚙</button></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="exp">소비기한</button>
+    <button role="tab" data-tab="tob">담배 재고</button>
+  </nav>
+</header>
 <main>
-<section id="tab-scan">
-  <div class="cam">
-    <video id="vid" playsinline muted autoplay></video>
-    <div id="box" class="box"></div>
-    <div id="hint" class="hint">초록 칸 안에 소비기한 글자를 맞춰 주세요</div>
-    <div id="stat" class="stat">카메라를 켜면 스캔을 시작해요</div>
-  </div>
-  <div id="alertBox"></div>
-  <div class="ctl">
-    <button id="bStart" class="dark">카메라 켜기</button>
-    <button id="bShot">지금 인식</button>
-  </div>
-  <div class="manual">
-    <input id="mDate" type="datetime-local" aria-label="소비기한 날짜와 시간 직접 입력">
-    <input id="mDay" type="date" aria-label="소비기한 날짜 직접 입력">
-    <button id="bManual">날짜 직접 입력</button>
+<div id="tab-exp">
+<section class="new" aria-label="새 임박 상품">
+  <label class="shot" id="shot">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#e6f5c8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+    <b>사진 찍기</b>
+    <span>소비기한 날짜와 가격표가 보이게 찍어 주세요. 한 장씩, 최대 3장</span>
+    <input id="file" type="file" accept="image/*" capture="environment">
+  </label>
+  <label class="pick"><input id="pick" type="file" accept="image/*" multiple>앨범에서 고르기</label>
+  <div class="thumbs" id="thumbs"></div>
+  <button class="ai" id="bAI" hidden>AI로 읽기</button>
+  <p class="msg" id="msg" aria-live="polite"></p>
+
+  <div class="form">
+    <div class="seg" role="group" aria-label="상품 종류">
+      <button type="button" data-k="room">상온 (라면·과자·젤리)</button>
+      <button type="button" data-k="fresh">신선 (도시락·김밥)</button>
+    </div>
+    <label>상품명<input id="fName" autocomplete="off" placeholder="예: 신라면 멀티"></label>
+    <div class="two">
+      <label>소비기한<input id="fDate" type="date"></label>
+      <label id="timeWrap">시간<input id="fTime" type="time" value="23:59"></label>
+      <label id="priceWrap">가격<input id="fPrice" inputmode="numeric" placeholder="선택"></label>
+    </div>
+    <div class="pick-order" id="orderPick" hidden aria-live="polite"></div>
+    <div class="two">
+      <label id="priceWrap2" hidden>가격<input id="fPrice2" inputmode="numeric" placeholder="선택"></label>
+      <label>수량 <small>(선택)</small><input id="fQty" type="number" inputmode="numeric" min="1" max="999" step="1" placeholder="비우면 표시 안 함"></label>
+    </div>
+    <div class="row">
+      <button class="save" id="bSave">저장</button>
+      <button class="ghost" id="bAgain">같은 상품 하나 더</button>
+    </div>
   </div>
 </section>
 
-<section id="tab-list" hidden>
-  <div class="pad">
-    <h2 class="t">임박 상품</h2>
-    <div class="seg three" role="group" aria-label="목록 보기">
-      <button type="button" data-f="all">전체</button>
-      <button type="button" data-f="room">상온</button>
-      <button type="button" data-f="fresh">신선</button>
-    </div>
-    <div class="ctl" style="padding:0 0 8px">
-      <button id="bCopy">인수인계 복사</button>
-      <button id="bClear">완료 항목 지우기</button>
-    </div>
-    <ul id="list" class="list"></ul>
+<h2>임박 목록</h2>
+<div class="bar">
+  <div class="seg" role="group" aria-label="목록 보기">
+    <button type="button" data-f="all">전체</button>
+    <button type="button" data-f="room">상온</button>
+    <button type="button" data-f="fresh">신선</button>
   </div>
+  <button id="bCopy">사장님께 보낼 내용 복사</button>
+  <button id="bClear">폐기 완료 비우기</button>
+  <button id="bWipe" class="danger">목록 전체 삭제</button>
+</div>
+<ul id="list"><li class="empty">불러오는 중…</li></ul>
+</div>
+
+<div id="tab-tob" hidden>
+<section class="new" aria-label="담배 재고 점검">
+  <div class="chips" id="tSess" role="group" aria-label="분류"></div>
+
+  <div id="tNew">
+    <p class="lead">재고 영수증이나 포스기 재고 화면을 찍으면 AI가 어느 쪽인지 알아보고 상품과 전산 재고를 읽어 점검표를 만들어요. 포스기 화면은 10줄씩 나오니 페이지를 넘기며 모두 찍어 주세요. 최대 30장까지 돼요.</p>
+    <div class="form">
+      <label>분류 이름<input id="tLabel" autocomplete="off" placeholder="예: 국산 일반"></label>
+    </div>
+    <div class="row">
+      <label class="pick"><input type="file" accept="image/*" capture="environment" data-t="pos">포스기 화면 찍고 분류 읽기</label>
+      <label class="pick"><input type="file" accept="image/*" data-t="pos">앨범에서 포스기 화면</label>
+    </div>
+    <div class="row mt">
+      <label class="btn cam"><input type="file" accept="image/*" capture="environment" data-t="rc">재고 찍기 (영수증·포스기 화면)</label>
+      <label class="btn alt"><input type="file" accept="image/*" multiple data-t="rc">앨범에서 여러 장</label>
+    </div>
+    <div class="thumbs" id="tThumbs"></div>
+    <button class="ai" id="tRead" hidden>재고 읽기</button>
+  </div>
+
+  <div id="tCur" hidden>
+    <div class="sum" id="tSum"></div>
+    <div class="row mt">
+      <label class="btn cam"><input type="file" accept="image/*" capture="environment" data-t="shelf">매대 찍고 낱개 세기</label>
+      <label class="btn cam"><input type="file" accept="image/*" capture="environment" data-t="carton">보루 찍고 보루 세기</label>
+    </div>
+    <div class="row">
+      <label class="pick"><input type="file" accept="image/*" multiple data-t="shelf">앨범에서 매대 사진</label>
+      <label class="pick"><input type="file" accept="image/*" multiple data-t="carton">앨범에서 보루 사진</label>
+    </div>
+    <button class="ghost wide" id="tZero" hidden></button>
+  </div>
+  <p class="msg" id="tMsg" aria-live="polite"></p>
+  <div class="review" id="tReview" hidden></div>
+  <details class="rules" id="rules">
+    <summary>이름 규칙 <small id="rulesN"></small></summary>
+    <p>사진 속 이름과 전산 상품명이 다를 때 적어 두면, 사진을 셀 때 전산 이름으로 맞춰요. 이름의 일부만 적어도 돼요.</p>
+    <ul id="rulesList"></ul>
+    <div class="rform">
+      <label>사진·이름표에 보이는 이름<input id="rFrom" autocomplete="off" placeholder="예: 메비우스 스카이블루"></label>
+      <label>전산 상품명<input id="rTo" autocomplete="off" placeholder="예: 스카이블루소프트(팩)"></label>
+      <label>어디에 쓸까요<select id="rScope"><option value="all">매대·보루 모두</option><option value="shelf">매대(낱개)만</option><option value="carton">보루만</option></select></label>
+      <button id="rAdd" class="ok">규칙 추가</button>
+    </div>
+  </details>
 </section>
 
-<section id="tab-set" hidden>
-  <div class="pad">
-    <h2 class="t">설정</h2>
-    <label class="f"><span>상품 종류</span>
-      <div class="seg" role="group" aria-label="상품 종류">
-        <button id="kRoom" type="button">상온 (라면·과자·젤리)</button>
-        <button id="kFresh" type="button">신선 (도시락·김밥·우유)</button>
-      </div>
-      <small id="kindDesc"></small>
-    </label>
-    <div id="roomOpts">
-      <label class="f"><span>상온 임박 기준</span>
-        <select id="sRoom"></select>
-        <small>이 달 말일까지 소비기한이 끝나는 상품을 임박으로 기록해요.</small>
-      </label>
-    </div>
-    <label class="f"><span>글자 인식 방식</span>
-      <div class="seg" role="group" aria-label="글자 인식 방식">
-        <button id="mLocal" type="button">휴대폰 안에서 (무료)</button>
-        <button id="mAI" type="button">AI 인식 (Claude)</button>
-      </div>
-      <small id="modeDesc"></small>
-    </label>
-    <div id="aiOpts">
-      <label class="f"><span>Claude API 키</span>
-        <input id="sKey" type="password" autocomplete="off" placeholder="sk-ant-...">
-        <small>이 휴대폰 브라우저에만 저장돼요. 키는 console.anthropic.com 에서 만들 수 있어요.</small>
-      </label>
-      <label class="f"><span>AI 모델</span>
-        <select id="sModel">
-          <option value="claude-opus-5-5">Claude Opus 5.5 (가장 정확)</option>
-          <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (중간)</option>
-          <option value="claude-haiku-5-5">Claude Haiku 5.5 (가장 저렴·빠름)</option>
-        </select>
-        <small>한 번 인식할 때 대략 Opus 6원, Sonnet 3원, Haiku 0.2원 안팎이에요(사진 크기에 따라 달라요).</small>
-      </label>
-      <label class="f"><span>AI 자동 스캔</span>
-        <select id="sAuto">
-          <option value="0">끄기 (버튼 눌렀을 때만 인식)</option>
-          <option value="3">3초마다</option>
-          <option value="5">5초마다</option>
-          <option value="10">10초마다</option>
-        </select>
-        <small>자동 스캔은 사진을 계속 보내서 요금이 쌓여요. 3초마다면 1시간에 1,200번이에요.</small>
-      </label>
-    </div>
-    <div id="freshOpts">
-    <label class="f"><span>신선 임박 기준</span>
-      <select id="sTh">
-        <option value="3">3시간 이내</option>
-        <option value="6">6시간 이내</option>
-        <option value="12">12시간 이내</option>
-        <option value="24">24시간 이내</option>
-        <option value="48">48시간 이내</option>
-        <option value="72">3일 이내</option>
-      </select>
-    </label>
-    <label class="f"><span>연도 없는 날짜</span>
-      <select id="sNoYear">
-        <option value="1">시간까지 찍힌 것만 인정 (오인식 적음)</option>
-        <option value="0">월.일만 있어도 인정</option>
-      </select>
-    </label>
-    </div>
-    <p class="note">기록은 이 휴대폰 브라우저에만 저장돼요. 브라우저 데이터를 지우면 함께 지워져요.</p>
+<div id="tBody" hidden>
+  <h2>안 맞는 상품 <small id="tBadN"></small></h2>
+  <ul id="tBad"></ul>
+  <div class="bar mt">
+    <button id="tCopy">사장님께 보낼 내용 복사</button>
+    <button id="tDel">이 분류 지우기</button>
   </div>
-</section>
+  <h2>점검표</h2>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="점검표 보기">
+      <button type="button" data-tf="all">전체</button>
+      <button type="button" data-tf="todo">아직 안 셈</button>
+      <button type="button" data-tf="bad">안 맞음</button>
+    </div>
+  </div>
+  <ul id="tList"></ul>
+</div>
+</div>
+<dialog id="wipeDlg" aria-labelledby="wipeT">
+  <h3 id="wipeT">목록을 모두 지울까요?</h3>
+  <p id="wipeP"></p>
+  <p class="warn">지운 기록은 되돌릴 수 없어요.</p>
+  <div class="row"><button id="wipeNo" class="ghost">취소</button><button id="wipeYes" class="danger">삭제</button></div>
+</dialog>
+<button id="undo" class="undo" hidden></button>
+<dialog id="gmDlg" class="gm" aria-labelledby="gmT">
+  <h3 id="gmT">제미나이 설정</h3>
+  <p>사진 읽기는 내 제미나이 API 키로 돌아가요. 키는 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에서 만들 수 있어요.</p>
+  <label>API 키<input id="gmKey" type="password" autocomplete="off" spellcheck="false" placeholder="AI Studio에서 복사한 키"></label>
+  <label>빠른 모델 <small>(소비기한 날짜, 분류 읽기)</small><select id="gmQuick"></select></label>
+  <label>정확한 모델 <small>(재고 목록, 매대·보루 세기)</small><select id="gmMain"></select></label>
+  <p class="gm-msg" id="gmMsg" aria-live="polite"></p>
+  <div class="row"><button id="gmSave" class="ok">확인하고 저장</button><button id="gmClose" class="ghost">닫기</button></div>
+  <button id="gmForget" class="ghost wide">이 기기에서 키 지우기</button>
+  <p class="gm-note">키와 기록은 이 기기 브라우저에만 저장돼요. 다른 사람과 같이 쓰는 기기에서는 키를 넣지 마세요. 무료 등급에서는 구글이 보낸 사진과 글을 서비스 개선에 쓸 수 있어요.</p>
+</dialog>
+<p class="note" id="note">기록은 이 기기 브라우저에만 저장돼요. 사진은 읽을 때만 제미나이로 보내고 저장하지 않아요.</p>
 </main>
-<canvas id="cv" hidden></canvas>
 
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
-<script type="module">
+<script>
+/* GitHub Pages build: photos are read with the Gemini API (the user's own key, kept in this browser only).
+   It stands in for the claude.ai page runtime: "sample" talks to Gemini; db and user are absent,
+   so the app keeps its records in this browser (localStorage). */
+(() => {
+  const API = 'https://generativelanguage.googleapis.com/v1beta';
+  const K = { key: 'gm-key', quick: 'gm-quick', main: 'gm-main' };
+  const get = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+  const FALLBACK = { quick: 'gemini-2.5-flash-lite', main: 'gemini-2.5-flash' };
+  const model = tier => (tier === 'quick' ? get(K.quick) || FALLBACK.quick : get(K.main) || FALLBACK.main).replace(/^models\//, '');
+
+  const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
+  const fail = (code, message) => Object.assign(new Error(message || code), { code });
+
+  async function ask(prompt, opts = {}) {
+    const key = get(K.key); if (!key) throw fail('not_granted', 'API 키가 없어요');
+    const parts = [{ text: prompt }];
+    for (const b of opts.images || []) parts.push({ inline_data: { mime_type: b.type || 'image/jpeg', data: await b64(b) } });
+    const res = await fetch(`${API}/models/${encodeURIComponent(model(opts.modelTier))}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0, ...(opts.json ? { responseMimeType: 'application/json' } : {}) } })
+    });
+    if (res.status === 429) throw fail('rate_limited');
+    if (!res.ok) { let m = ''; try { m = (await res.json())?.error?.message || ''; } catch {} throw fail(res.status === 400 || res.status === 403 ? 'bad_key' : 'error', m); }
+    const j = await res.json();
+    return (j?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+  }
+  const sample = async (input, opts) => ({ text: await ask(String(input), opts), truncated: false });
+  sample.json = async (prompt, opts = {}) => {
+    const t = (await ask(prompt, { ...opts, json: true })).trim().replace(/^```(?:json)?\s*/i, '').replace(/```$/, '').trim();
+    return JSON.parse(t);
+  };
+  sample.limits = async () => ({ images: true });
+
+  window.claude = { use: async name => name === 'sample' ? (get(K.key) ? sample : null) : null };
+
+  /* ---------- settings dialog ---------- */
+  async function listModels(key) {
+    const res = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } });
+    if (!res.ok) { let m = ''; try { m = (await res.json())?.error?.message || ''; } catch {} throw fail(res.status === 429 ? 'rate_limited' : 'bad_key', m); }
+    const j = await res.json();
+    return (j.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name) && !/tts|image|audio|live|embed|vision-only/i.test(m.name))
+      .map(m => ({ id: m.name.replace(/^models\//, ''), label: m.displayName || m.name }));
+  }
+  /* newest stable model of a family: higher version first, previews and experiments last */
+  const pick = (list, re, not) => list.filter(m => re.test(m.id) && !(not && not.test(m.id)))
+    .sort((a, b) => (/preview|exp/.test(a.id) - /preview|exp/.test(b.id)) || (parseFloat(b.id.match(/\d+(\.\d+)?/)?.[0] || 0) - parseFloat(a.id.match(/\d+(\.\d+)?/)?.[0] || 0)))[0]?.id;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const $ = id => document.getElementById(id), dlg = $('gmDlg');
+    const fill = (sel, list, cur) => {
+      sel.innerHTML = list.map(m => `<option value="${m.id}">${m.id}</option>`).join('');
+      if (cur && !list.some(m => m.id === cur)) sel.insertAdjacentHTML('afterbegin', `<option value="${cur}">${cur}</option>`);
+      sel.value = cur || sel.options[0]?.value || '';
+    };
+    const open = () => {
+      $('gmKey').value = get(K.key);
+      fill($('gmQuick'), [], get(K.quick) || FALLBACK.quick); fill($('gmMain'), [], get(K.main) || FALLBACK.main);
+      $('gmMsg').textContent = get(K.key) ? '' : 'API 키를 넣고 "확인하고 저장"을 누르면 사진 읽기를 쓸 수 있어요.';
+      dlg.showModal();
+      if (get(K.key)) refresh(get(K.key), true);
+    };
+    async function refresh(key, quiet) {
+      $('gmMsg').textContent = '모델 목록을 불러오는 중이에요…';
+      try {
+        const list = await listModels(key);
+        if (!list.length) throw fail('error', '쓸 수 있는 모델이 없어요');
+        fill($('gmQuick'), list, get(K.quick) || pick(list, /flash-lite/) || FALLBACK.quick);
+        fill($('gmMain'), list, get(K.main) || pick(list, /flash/, /lite/) || FALLBACK.main);
+        $('gmMsg').textContent = quiet ? '연결돼 있어요.' : '';
+        return true;
+      } catch (e) {
+        $('gmMsg').textContent = e.code === 'bad_key' ? 'API 키가 맞지 않아요. AI Studio에서 키를 다시 복사해 주세요.' : e.code === 'rate_limited' ? '잠시 사용량이 많아요. 조금 뒤 다시 눌러 주세요.' : '연결하지 못했어요. 인터넷 연결을 확인해 주세요.';
+        return false;
+      }
+    }
+    $('gear').onclick = open;
+    $('gmClose').onclick = () => dlg.close();
+    $('gmSave').onclick = async () => {
+      const key = $('gmKey').value.trim();
+      if (!key) { $('gmMsg').textContent = 'API 키를 넣어 주세요.'; return; }
+      const fresh = key !== get(K.key);
+      if (fresh && !(await refresh(key))) return;
+      try {
+        localStorage.setItem(K.key, key);
+        localStorage.setItem(K.quick, $('gmQuick').value); localStorage.setItem(K.main, $('gmMain').value);
+      } catch { $('gmMsg').textContent = '이 브라우저에 저장하지 못했어요.'; return; }
+      $('gmMsg').textContent = '저장했어요. 다시 여는 중…';
+      setTimeout(() => location.reload(), 400);
+    };
+    $('gmForget').onclick = () => {
+      try { [K.key, K.quick, K.main].forEach(k => localStorage.removeItem(k)); } catch {}
+      $('gmMsg').textContent = '키를 지웠어요. 다시 여는 중…';
+      setTimeout(() => location.reload(), 400);
+    };
+    if (!get(K.key)) setTimeout(open, 300);
+  });
+})();
+</script>
+<script>
 {
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const load = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
-const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-
-const S = Object.assign({ kind: 'room', roomTh: 2, filter: 'all', mode: 'local', key: '', model: 'claude-opus-5-5', auto: 0, th: 24, noYear: 1 }, load('fx-set', {}));
-let items = load('fx-items', []).map(i => ({ kind: 'fresh', ...i }));
-let lastName = '', lastPrice = '';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KN = { room: '상온', fresh: '신선' };
-/* end of the month that is `n` months after this one */
-const monthEnd = n => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + n + 1, 0, 23, 59, 59); };
-const isNear = (t, kind) => kind === 'room' ? new Date(t) <= monthEnd(S.roomTh) : hoursLeft(t) <= S.th;
-let stream = null, busy = false, timer = null, pending = null, phase = 'date', lastHit = { k: '', t: 0 };
-let worker = null, workerLang = '';
+const pref = (() => { try { return JSON.parse(localStorage.getItem('fx-pref') || '{}'); } catch { return {}; } })();
+const st = { kind: pref.kind || 'room', filter: pref.filter || 'all', tab: pref.tab || 'exp', tob: pref.tob || null };
+const keep = () => { try { localStorage.setItem('fx-pref', JSON.stringify(st)); } catch {} };
 
-/* ---------- tabs ---------- */
-function show(tab) {
-  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
-  ['scan', 'list', 'set'].forEach(t => $('tab-' + t).hidden = t !== tab);
-  if (tab === 'list') renderList();
+let items = [], db = null, uid = null, sample = null, photos = [], localOnly = false;
+
+/* ---------- dates ---------- */
+const p2 = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
+const expOf = it => new Date(`${it.date}T${it.kind === 'fresh' && it.time ? it.time : '23:59'}`);
+const daysLeft = it => { const e = expOf(it), n = new Date(); return Math.round((new Date(e.getFullYear(), e.getMonth(), e.getDate()) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); };
+const hoursLeft = it => (expOf(it) - Date.now()) / 36e5;
+function left(it) {
+  const h = hoursLeft(it);
+  if (h < 0) return '지남';
+  if (it.kind === 'fresh' && h < 48) return h < 1 ? Math.max(1, Math.round(h * 60)) + '분' : Math.floor(h) + '시간';
+  const n = daysLeft(it);
+  return n <= 0 ? '오늘까지' : 'D-' + n;
 }
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.tab));
-
-/* ---------- settings ---------- */
-function renderSet() {
-  const room = S.kind === 'room';
-  $('kRoom').setAttribute('aria-pressed', room);
-  $('kFresh').setAttribute('aria-pressed', !room);
-  $('roomOpts').hidden = !room; $('freshOpts').hidden = room;
-  $('kindChip').textContent = KN[S.kind];
-  $('kindDesc').textContent = room
-    ? '날짜(연.월.일)만 읽고, 정한 달 말일까지 끝나는 상품을 기록해요.'
-    : '날짜와 시간을 읽고, 정한 시간 안에 끝나는 상품을 기록해요.';
-  $('sRoom').innerHTML = [0, 1, 2, 3, 5].map(n => {
-    const ms = Array.from({ length: n + 1 }, (_, i) => monthEnd(i).getMonth() + 1);
-    return `<option value="${n}">${ms[n]}월 말까지 (${ms.join('·')}월)</option>`;
-  }).join('');
-  $('sRoom').value = S.roomTh;
-  $('mDate').hidden = room; $('mDay').hidden = !room;
-  if (phase === 'date') $('hint').textContent = hintText();
-  document.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === S.filter));
-  $('mLocal').setAttribute('aria-pressed', S.mode === 'local');
-  $('mAI').setAttribute('aria-pressed', S.mode === 'ai');
-  $('aiOpts').hidden = S.mode !== 'ai';
-  $('modeDesc').textContent = S.mode === 'local'
-    ? '무료, 인터넷 없이도 돼요. 카메라를 비추는 동안 계속 자동으로 읽어요. 점 모양 작은 글씨는 잘 못 읽을 수 있어요.'
-    : '훨씬 정확하고 가격표 상품명도 잘 읽어요. 인식할 때마다 API 요금이 나가고 인터넷이 필요해요.';
-  $('sKey').value = S.key; $('sModel').value = S.model; $('sAuto').value = S.auto;
-  $('sTh').value = S.th; $('sNoYear').value = S.noYear;
+function cls(it) {
+  const h = hoursLeft(it), n = daysLeft(it);
+  if (h < 0) return 'b-exp';
+  if (it.kind === 'fresh') return h < 6 ? 'b-hot' : h < 24 ? 'b-warm' : 'b-ok';
+  return n <= 7 ? 'b-hot' : n <= 31 ? 'b-warm' : 'b-ok';
 }
-const setS = (k, v) => { S[k] = v; save('fx-set', S); renderSet(); restartLoop(); };
-const setKind = k => { if (pending) resetScan(); lastHit = { k: '', t: 0 }; lastName = ''; setS('kind', k); };
-$('kRoom').onclick = () => setKind('room');
-$('kFresh').onclick = () => setKind('fresh');
-$('kindChip').onclick = () => { setKind(S.kind === 'room' ? 'fresh' : 'room'); toast(KN[S.kind] + ' 모드로 바꿨어요'); };
-$('sRoom').onchange = e => { setS('roomTh', +e.target.value); renderList(); };
-document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { setS('filter', b.dataset.f); renderList(); });
-function hintText() { return `초록 칸 안에 ${S.kind === 'room' ? '소비기한 날짜' : '소비기한 날짜·시간'}를 맞춰 주세요`; }
-$('mLocal').onclick = () => setS('mode', 'local');
-$('mAI').onclick = () => setS('mode', 'ai');
-$('sKey').onchange = e => setS('key', e.target.value.trim());
-$('sModel').onchange = e => setS('model', e.target.value);
-$('sAuto').onchange = e => setS('auto', +e.target.value);
-$('sTh').onchange = e => { setS('th', +e.target.value); renderList(); };
-$('sNoYear').onchange = e => setS('noYear', +e.target.value);
+const fmt = it => { const [y, m, d] = it.date.split('-'); return `${y}.${m}.${d}${it.kind === 'fresh' && it.time ? ' ' + it.time : ''}`; };
+const ym = it => { const [y, m] = it.date.split('-'); return `${y}년 ${+m}월`; };
 
-/* ---------- camera ---------- */
-async function startCam() {
-  if (stream) { stopCam(); return; }
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
-    $('vid').srcObject = stream;
-    await $('vid').play();
-    $('bStart').textContent = '카메라 끄기';
-    status('스캔 중이에요');
-    restartLoop();
-  } catch (e) {
-    stream = null;
-    status(location.protocol === 'https:' || location.hostname === 'localhost'
-      ? '카메라를 켤 수 없어요. 브라우저 카메라 권한을 확인해 주세요.'
-      : '카메라는 https 주소에서만 켜져요. 아래 "휴대폰에서 여는 법"을 참고해 주세요.');
+/* ---------- form ---------- */
+function setKind(k) {
+  st.kind = k; keep();
+  document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  const fresh = k === 'fresh';
+  $('timeWrap').hidden = !fresh; $('priceWrap').hidden = fresh; $('priceWrap2').hidden = !fresh;
+}
+document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => setKind(b.dataset.k));
+const price = () => (st.kind === 'fresh' ? $('fPrice2') : $('fPrice')).value.replace(/[^\d]/g, '');
+const setPrice = v => { $('fPrice').value = v; $('fPrice2').value = v; };
+const msg = t => $('msg').textContent = t;
+
+/* Phone camera photos are large (12MP+). Decode them already scaled down, and fall back
+   step by step so one browser's limits never lose the photo. */
+const MAX = 1400;
+const toJpeg = (src, w, h) => new Promise(res => {
+  const k = Math.min(1, MAX / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  c.toBlob(b => res(b), 'image/jpeg', 0.85);
+});
+function viaImg(file) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = async () => { try { res(await toJpeg(im, im.naturalWidth, im.naturalHeight)); } catch (e) { rej(e); } finally { URL.revokeObjectURL(u); } };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); };
+    im.src = u;
+  });
+}
+async function shrink(file) {
+  const tries = [
+    async () => { const b = await createImageBitmap(file, { resizeWidth: MAX, resizeQuality: 'medium' }); const r = await toJpeg(b, b.width, b.height); b.close?.(); return r; },
+    () => viaImg(file),
+    async () => { const b = await createImageBitmap(file); const r = await toJpeg(b, b.width, b.height); b.close?.(); return r; }
+  ];
+  for (const t of tries) { try { const b = await t(); if (b && b.size) return b; } catch {} }
+  /* last resort: send the original file as it is, if it is not too big */
+  if (file.size && file.size < 8e6) return file;
+  throw new Error('decode');
+}
+const ARMED = 'fx-cam';
+$('file').onclick = () => { try { sessionStorage.setItem(ARMED, String(Date.now())); } catch {} };
+$('file').onchange = $('pick').onchange = async e => {
+  try { sessionStorage.removeItem(ARMED); } catch {}
+  const all = [...(e.target.files || [])];
+  const files = all.slice(0, 3 - photos.length);
+  e.target.value = '';
+  if (!all.length) { msg('사진이 전달되지 않았어요. 다시 찍거나 "앨범에서 고르기"를 써 주세요.'); return; }
+  if (!files.length) { msg('사진은 최대 3장이에요. 필요 없는 사진을 ×로 빼 주세요.'); return; }
+  msg('사진을 받는 중이에요…');
+  let bad = 0;
+  for (const f of files) {
+    try { const b = await shrink(f); photos.push({ blob: b, url: URL.createObjectURL(b) }); }
+    catch { bad++; }
   }
+  drawThumbs();
+  if (bad) msg(`사진 ${bad}장을 열지 못했어요 (${files[0].type || '형식 모름'}, ${Math.round(files[0].size / 1e5) / 10}MB). "앨범에서 고르기"로 다시 올려 주세요.`);
+  else if (!sample) msg('사진을 받았어요. API 키가 없어(⚙ 설정) 직접 입력해 주세요.');
+  if (photos.length && sample && !bad) readPhotos();
+};
+function drawThumbs() {
+  $('thumbs').innerHTML = photos.map((p, i) => `<div><img src="${p.url}" alt="찍은 사진 ${i + 1}"><button data-rm="${i}" aria-label="사진 ${i + 1} 빼기">×</button></div>`).join('');
+  $('bAI').hidden = !(sample && photos.length);
+  $('shot').querySelector('b').textContent = photos.length ? '사진 더 찍기' : '사진 찍기';
 }
-function stopCam() {
-  stream?.getTracks().forEach(t => t.stop());
-  stream = null; clearTimeout(timer);
-  $('bStart').textContent = '카메라 켜기';
-  status('카메라가 꺼져 있어요');
-}
-$('bStart').onclick = startCam;
-document.addEventListener('visibilitychange', () => { if (document.hidden && stream) stopCam(); });
+$('thumbs').onclick = e => {
+  const i = e.target.dataset.rm; if (i == null) return;
+  URL.revokeObjectURL(photos[i].url); photos.splice(+i, 1); drawThumbs();
+};
+function clearPhotos() { photos.forEach(p => URL.revokeObjectURL(p.url)); photos = []; drawThumbs(); }
 
-function status(html) { $('stat').innerHTML = html; }
+/* Turn the expiry text exactly as printed into a date. AI only copies the characters;
+   the date arithmetic happens here, so a "9" never quietly becomes a "10". */
+/* Imported goods print dates as day/month/year or month/day/year too.
+   readExpiry(raw, order) returns {date,time,order} when only one reading makes sense,
+   {choices:[...]} when several do (the user picks), or null. `order` is 'YMD' | 'DMY' | 'MDY'. */
+const MONTHS = { JAN: 1, ENE: 1, JANV: 1, FEB: 2, FEV: 2, 'FÉV': 2, MAR: 3, MARS: 3, 'MÄR': 3, APR: 4, ABR: 4, AVR: 4, MAY: 5, MAI: 5, JUN: 6, JUIN: 6, JUL: 7, JUIL: 7, AUG: 8, AGO: 8, AOU: 8, 'AOÛ': 8, SEP: 9, SEPT: 9, SET: 9, OCT: 10, OKT: 10, NOV: 11, DEC: 12, DIC: 12, DEZ: 12, 'DÉC': 12 };
+const ORDER_KO = { YMD: '연·월·일', DMY: '일·월·연', MDY: '월·일·연' };
+const ORDER_EX = { YMD: '국산·일본·중국 상품에 많아요', DMY: '유럽·동남아·호주 상품에 많아요', MDY: '미국 상품에 많아요' };
+function readExpiry(raw, order) {
+  const now = new Date(), Y = now.getFullYear();
+  const inRange = ds => { const days = (new Date(ds + 'T00:00') - now) / 864e5; return days > -60 && days < 1500; };
+  const yy = s => s.length <= 2 ? 2000 + +s : +s;
+  /* 1) month written as a word: never ambiguous */
+  const U = raw.toUpperCase().replace(/\s+/g, ' ');
+  const mw = '([A-ZÀ-Ü]{3,5})\\.?';
+  const tryWord = (re, pick) => {
+    const m = U.match(re); if (!m) return null;
+    const r = pick(m), mo = MONTHS[r.mon]; if (!mo) return null;
+    const o = out(r.y, mo, r.d ?? new Date(r.y, mo, 0).getDate(), null);
+    return o ? { ...o, order: 'WORD' } : null;
+  };
+  const w = tryWord(new RegExp(`(?<!\\d)(\\d{1,2})[ .\\-/]?${mw}[ .\\-/,]*(\\d{4}|\\d{2})(?!\\d)`), m => ({ d: +m[1], mon: m[2], y: yy(m[3]) }))
+    || tryWord(new RegExp(`${mw}[ .\\-/]?(\\d{1,2})[ ,.\\-/]+(\\d{4}|\\d{2})(?!\\d)`), m => ({ mon: m[1], d: +m[2], y: yy(m[3]) }))
+    || tryWord(new RegExp(`(\\d{4})[ .\\-/]?${mw}[ .\\-/]?(\\d{1,2})(?!\\d)`), m => ({ y: +m[1], mon: m[2], d: +m[3] }))
+    || tryWord(new RegExp(`${mw}[ .\\-/]?(\\d{4})(?!\\d)`), m => ({ mon: m[1], y: +m[2] }));
+  if (w) return w;
 
-/* grab the area inside the guide box */
-function grab(maxW) {
-  const v = $('vid'), box = $('box'), cam = v.parentElement;
-  const vw = v.videoWidth, vh = v.videoHeight;
-  if (!vw) return null;
-  const cw = cam.clientWidth, ch = cam.clientHeight;
-  const sc = Math.max(cw / vw, ch / vh);
-  const ox = (cw - vw * sc) / 2, oy = (ch - vh * sc) / 2;
-  const r = box.getBoundingClientRect(), c = cam.getBoundingClientRect();
-  let sx = (r.left - c.left - ox) / sc, sy = (r.top - c.top - oy) / sc, sw = r.width / sc, sh = r.height / sc;
-  sx = Math.max(0, sx); sy = Math.max(0, sy); sw = Math.min(vw - sx, sw); sh = Math.min(vh - sy, sh);
-  const k = Math.min(1, maxW / sw);
-  const cv = $('cv'); cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
-  const g = cv.getContext('2d', { willReadFrequently: true });
-  g.drawImage(v, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
-  return cv;
-}
-function boost(cv) {
-  const g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height), p = d.data;
-  for (let i = 0; i < p.length; i += 4) {
-    let y = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
-    y = Math.max(0, Math.min(255, (y - 128) * 1.6 + 128));
-    p[i] = p[i + 1] = p[i + 2] = y;
-  }
-  g.putImageData(d, 0, 0);
-  return cv;
-}
-
-/* ---------- local OCR (Tesseract) ---------- */
-async function ocr(cv, lang) {
-  if (!window.Tesseract) throw new Error('글자 인식 엔진을 불러오지 못했어요 (인터넷 연결 확인)');
-  if (!worker || workerLang !== lang) {
-    status('글자 인식 엔진 준비 중이에요… (처음 한 번만 오래 걸려요)');
-    if (worker) await worker.terminate();
-    worker = await Tesseract.createWorker(lang);
-    workerLang = lang;
-  }
-  const { data } = await worker.recognize(cv);
-  return data.text || '';
-}
-
-/* ---------- AI OCR (Claude) ---------- */
-let Anthropic = null;
-async function claude(cv, kind) {
-  if (!S.key) throw new Error('설정에서 Claude API 키를 넣어 주세요');
-  if (!Anthropic) Anthropic = (await import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk/+esm')).default;
-  const client = new Anthropic({ apiKey: S.key, dangerouslyAllowBrowser: true });
-  const data = cv.toDataURL('image/jpeg', 0.85).split(',')[1];
-  const ask = kind === 'date'
-    ? `편의점 ${S.kind === 'room' ? '상온 상품(라면, 과자, 젤리 등)' : '신선식품(도시락, 김밥 등)'} 포장에 인쇄된 소비기한(유통기한)을 읽어 주세요. 오늘은 ${new Date().toLocaleDateString('ko-KR')}입니다. 제조일자는 무시하고 소비기한만 읽으세요. 연도와 월만 있고 일이 없으면 그 달의 마지막 날로 적으세요. 날짜가 안 보이거나 확실하지 않으면 found를 false로 하세요. 다른 말 없이 JSON 한 줄만 답하세요: {"found":true,"date":"YYYY-MM-DD","time":"HH:MM 또는 null"}`
-    : '편의점 진열대 가격표 사진입니다. 상품명과 판매가를 읽어 주세요. 다른 말 없이 JSON 한 줄만 답하세요: {"name":"상품명","price":"숫자만 또는 null"}';
-  let res;
-  try {
-    res = await client.messages.create({
-      model: S.model,
-      max_tokens: 1024,
-      output_config: { effort: 'low' },
-      messages: [{ role: 'user', content: [
-        { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } },
-        { type: 'text', text: ask }
-      ] }]
-    });
-  } catch (e) {
-    if (e instanceof Anthropic.AuthenticationError) throw new Error('API 키가 올바르지 않아요');
-    if (e instanceof Anthropic.RateLimitError) throw new Error('요청이 너무 많아요. 잠시 뒤 다시 해 주세요');
-    if (e instanceof Anthropic.APIConnectionError) throw new Error('인터넷 연결을 확인해 주세요');
-    if (e instanceof Anthropic.APIError) throw new Error('AI 오류: ' + (e.message || e.status));
-    throw e;
-  }
-  if (res.stop_reason === 'refusal') throw new Error('AI가 이 사진을 처리하지 않았어요');
-  const txt = res.content.filter(b => b.type === 'text').map(b => b.text).join('');
-  const m = txt.match(/\{[\s\S]*\}/);
-  if (!m) return null;
-  try { return JSON.parse(m[0]); } catch { return null; }
-}
-
-/* ---------- date parsing ---------- */
-function parseDates(raw, kind = S.kind) {
   const t = raw.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1').replace(/[,·]/g, '.').replace(/\s+/g, ' ');
-  const now = new Date(), Y = now.getFullYear(), out = [];
-  const mk = (y, mo, d, h, mi) => {
-    if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59) return;
-    const dt = new Date(y, mo - 1, d, h, mi);
-    if (dt.getMonth() !== mo - 1) return;
-    const days = (dt - now) / 864e5;
-    if (days < -60 || days > 1100) return;
-    out.push(dt);
+  /* 2) three number groups */
+  let m = t.match(/(\d{1,4})\s?([.\-\/년 ])\s?(\d{1,2})\s?[.\-\/월 ]\s?(\d{1,4})\s?일?(?:\s+(\d{1,2})\s?[:시]\s?(\d{2})?)?/);
+  if (m && !(m[1].length === 3 || m[4].length === 3)) {
+    const [a, b, c] = [m[1], m[3], m[4]], h = m[5] != null ? +m[5] : null, mi = m[6] != null ? +m[6] : 0;
+    const korean = m[2] === '년' || /월/.test(m[0]);
+    const cand = {};
+    if (c.length <= 2) cand.YMD = [yy(a), +b, +c];
+    if (a.length <= 2) { cand.DMY = [yy(c), +b, +a]; cand.MDY = [yy(c), +a, +b]; }
+    if (a.length === 4) { delete cand.DMY; delete cand.MDY; }
+    if (c.length === 4) delete cand.YMD;
+    if (korean) { for (const k of Object.keys(cand)) if (k !== 'YMD') delete cand[k]; }
+    const ok = [];
+    for (const [k, [y, mo, d]] of Object.entries(cand)) {
+      const o = out(y, mo, d, h, mi);
+      if (o && inRange(o.date) && !ok.some(x => x.date === o.date)) ok.push({ ...o, order: k });
+    }
+    if (order) { const hit = ok.find(x => x.order === order); if (hit) return hit; }
+    if (ok.length === 1) return ok[0];
+    if (ok.length > 1) return { choices: ok };
+    /* nothing sensible: fall through, it may be month.day with a time */
+  }
+  /* 3) year and month only: 2027.02 or 02/2027 -> last day of that month */
+  m = t.match(/20(\d{2})\s?[.\-\/년]\s?(\d{1,2})(?!\d)/) || null;
+  if (m) { const y = 2000 + +m[1], mo = +m[2]; if (mo >= 1 && mo <= 12) { const o = out(y, mo, new Date(y, mo, 0).getDate(), null); if (o) return { ...o, order: 'YMD' }; } }
+  m = t.match(/(?<!\d)(\d{1,2})\s?[.\-\/]\s?20(\d{2})(?!\d)/);
+  if (m) { const y = 2000 + +m[2], mo = +m[1]; if (mo >= 1 && mo <= 12) { const o = out(y, mo, new Date(y, mo, 0).getDate(), null); if (o) return { ...o, order: 'MY' }; } }
+  /* 4) month.day with a time (fresh food without a year) */
+  m = t.match(/(\d{1,2})\s?[.\/월]\s?(\d{1,2})\s?일?(?:\s*(\d{1,2})\s?[:시]\s?(\d{2})?)?/);
+  if (m) { let y = Y; if (+m[1] < now.getMonth() + 1 - 5) y++; const o = out(y, +m[1], +m[2], m[3] != null ? +m[3] : null, m[4] != null ? +m[4] : 0); return o ? { ...o, order: 'MD' } : null; }
+  return null;
+}
+function out(y, mo, d, h, mi) {
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    let dt = new Date(y, mo - 1, d);
+    if (dt.getMonth() !== mo - 1) return null;
+    let time = '';
+    if (h != null) {
+      mi = mi || 0;
+      if (h === 24 && !mi) time = '23:59';          /* "24:00" = end of that same day */
+      else if (h >= 24 && h < 48) { dt = new Date(y, mo - 1, d + 1); time = `${p2(h - 24)}:${p2(mi)}`; }
+      else if (h < 24 && mi < 60) time = `${p2(h)}:${p2(mi)}`;
+    }
+    return { date: `${dt.getFullYear()}-${p2(dt.getMonth() + 1)}-${p2(dt.getDate())}`, time };
+}
+/* the order chosen for a product is remembered, so the same import never asks twice */
+const orderMem = (() => { try { return JSON.parse(localStorage.getItem('fx-order') || '{}'); } catch { return {}; } })();
+const rememberOrder = (name, o) => { if (!name || !ORDER_KO[o]) return; orderMem[name] = o; try { localStorage.setItem('fx-order', JSON.stringify(orderMem)); } catch {} };
+function applyDate(d) {
+  $('fDate').value = d.date; if (d.time) $('fTime').value = d.time;
+  $('orderPick').hidden = true;
+}
+function askOrder(raw, choices, rule) {
+  const box = $('orderPick');
+  box.hidden = false;
+  box.innerHTML = `<p>날짜 순서가 애매해요. 사진 속 <b>"${esc(raw)}"</b>은(는) 어느 쪽인가요?${rule ? ` 포장에 적힌 규칙: <b>${esc(rule)}</b>` : ' 포장에 DD/MM/YYYY 같은 규칙이 있는지 확인해 보세요.'}</p>`
+    + choices.map((c, i) => {
+      const [y, mo, d] = c.date.split('-').map(Number);
+      return `<button type="button" data-pick="${i}"><b>${y}년 ${mo}월 ${d}일</b><span>${ORDER_KO[c.order]} 순 · ${ORDER_EX[c.order]}</span></button>`;
+    }).join('');
+  box.onclick = e => {
+    const b = e.target.closest('[data-pick]'); if (!b) return;
+    const c = choices[+b.dataset.pick];
+    applyDate(c);
+    const name = $('fName').value.trim();
+    rememberOrder(name, c.order);
+    msg(`${ORDER_KO[c.order]} 순으로 넣었어요.${name ? ` "${name}"은(는) 다음부터 이 순서로 읽어요.` : ''}`);
   };
-  const full = /(20)?(\d{2})\s?[.\-\/년]\s?(\d{1,2})\s?[.\-\/월]\s?(\d{1,2})\s?일?(?:\s*(\d{1,2})\s?[:시]\s?(\d{2})?)?/g;
-  let m;
-  while ((m = full.exec(t))) {
-    const has = m[5] != null && kind === 'fresh';
-    mk(2000 + +m[2], +m[3], +m[4], has ? +m[5] : 23, has ? +(m[6] || 0) : 59);
-  }
-  if (kind === 'room') {
-    /* some shelf-stable packs print only year and month, e.g. 2027.02 → end of that month */
-    if (!out.length) {
-      const ym = /20(\d{2})\s?[.\-\/년]\s?(\d{1,2})(?!\d)(?!\s?[.\-\/월]\s?\d)/g;
-      while ((m = ym.exec(t))) { const y = 2000 + +m[1], mo = +m[2]; if (mo >= 1 && mo <= 12) mk(y, mo, new Date(y, mo, 0).getDate(), 23, 59); }
-    }
-    out.sort((a, b) => a - b);
-    return out;
-  }
-  if (!out.length) {
-    const short = /(\d{1,2})\s?[.\/월]\s?(\d{1,2})\s?일?(?:\s*(\d{1,2})\s?[:시]\s?(\d{2})?)?/g;
-    while ((m = short.exec(t))) {
-      const has = m[3] != null;
-      if (S.noYear && !has) continue;
-      let y = Y; if (+m[1] < now.getMonth() - 5) y++;
-      mk(y, +m[1], +m[2], has ? +m[3] : 23, has ? +(m[4] || 0) : 59);
-    }
-  }
-  out.sort((a, b) => a - b);
-  return out;
 }
-
-/* ---------- scan loop ---------- */
-function restartLoop() { clearTimeout(timer); if (stream && phase === 'date' && !pending) schedule(); }
-function schedule() {
-  clearTimeout(timer);
-  if (S.mode === 'local') timer = setTimeout(tick, 350);
-  else if (S.auto > 0) timer = setTimeout(tick, S.auto * 1000);
-  else status(`AI 인식 모드예요. 소비기한을 칸에 맞추고 <b>지금 인식</b>을 눌러 주세요`);
-}
-async function tick(manual) {
-  if (!stream || busy || pending) return;
-  busy = true;
+$('fDate').addEventListener('input', () => { $('orderPick').hidden = true; });
+let reading = false;
+async function readPhotos() {
+  if (!sample || !photos.length || reading) return;
+  reading = true; $('bAI').disabled = true; msg('AI가 사진을 읽는 중이에요…');
+  const prompt = `편의점 직원이 소비기한 임박 상품을 기록하려고 찍은 사진 ${photos.length}장입니다. 사진에는 상품 포장에 인쇄된 소비기한과 진열대 가격표가 있을 수 있습니다.
+- name: 가격표나 포장에 적힌 상품명. 행사 문구(1+1, 2+1 등)는 빼세요. 모르면 null.
+- price: 가격표의 판매가 숫자만. 단위가격(100g당 등)은 아닙니다. 모르면 null.
+- expiry: 소비기한·유통기한·EXP·BB·Best before·MHD·DLC 등 기한 자리에 인쇄된 숫자와 글자를 보이는 그대로 옮겨 적으세요. 예: "2026.12.09 21:00", "26.12.09", "03/04/2027", "09 DEC 2026". 날짜를 계산하거나 고치거나 순서·형식을 바꾸지 마세요. 제조일자(MFG, PROD 등)는 적지 마세요. 숫자 한 자리라도 확실하지 않으면 null.
+- order: 포장에 날짜 순서를 알려 주는 규칙이 인쇄돼 있으면(예: "DD/MM/YYYY", "EXP: DD.MM.YY", "MM/DD/YY", "일/월/년", "JJ/MM/AA", "TT.MM.JJJJ", "YYYY.MM.DD") 그 순서를 "DMY", "MDY", "YMD" 중 하나로 적으세요. 규칙이 인쇄돼 있지 않으면 반드시 null. 추측하지 마세요.
+- order_text: 인쇄된 규칙 글자 그대로. 없으면 null.
+JSON 객체 하나로만 답하세요: {"name":..., "price":..., "expiry":..., "order":..., "order_text":...}`;
   try {
-    let dt = null;
-    if (S.mode === 'local') {
-      const cv = grab(1000); if (!cv) return;
-      const txt = await ocr(boost(cv), 'eng');
-      dt = parseDates(txt)[0] || null;
-      status(dt ? `읽음: <b>${fmt(dt)}</b>` : '소비기한을 찾는 중… <span style="opacity:.7">(' + esc(txt.replace(/\s+/g, ' ').slice(0, 40)) + ')</span>');
-    } else {
-      const cv = grab(900); if (!cv) return;
-      status('AI가 읽는 중…');
-      const r = await claude(cv, 'date');
-      if (r && r.found && r.date) {
-        const [y, mo, d] = r.date.split('-').map(Number);
-        const [h, mi] = (S.kind === 'fresh' && r.time && /\d/.test(r.time) ? r.time : '23:59').split(':').map(Number);
-        dt = new Date(y, mo - 1, d, h, mi || 0);
-        if (isNaN(dt)) dt = null;
-      }
-      status(dt ? `읽음: <b>${fmt(dt)}</b>` : '소비기한을 찾지 못했어요');
+    const v = await sample.json(prompt, { images: photos.map(p => p.blob), modelTier: 'quick' });
+    const got = [];
+    if (v?.name) { $('fName').value = String(v.name); got.push('상품명'); }
+    if (v?.price != null && String(v.price).replace(/[^\d]/g, '')) { setPrice(String(v.price).replace(/[^\d]/g, '')); got.push('가격'); }
+    const raw = v?.expiry ? String(v.expiry).slice(0, 60) : '';
+    const rule = v?.order_text ? String(v.order_text).slice(0, 30) : '';
+    const printed = ORDER_KO[v?.order] ? v.order : null;
+    const name = $('fName').value.trim(), known = orderMem[name] || null;
+    const d = raw ? readExpiry(raw, printed || known) : null;
+    let how = '';
+    if (d?.choices) {
+      askOrder(raw, d.choices, rule);
+    } else if (d) {
+      applyDate(d); got.push('소비기한');
+      if (printed && d.order === printed) { how = ` 포장에 적힌 규칙(${rule || ORDER_KO[printed]})대로 ${ORDER_KO[printed]} 순으로 읽었어요.`; rememberOrder(name, printed); }
+      else if (known && d.order === known) how = ` 이 상품은 전에 고른 ${ORDER_KO[known]} 순으로 읽었어요.`;
+      else if (d.order === 'DMY' || d.order === 'MDY') how = ` 가능한 순서가 하나뿐이라 ${ORDER_KO[d.order]} 순으로 읽었어요.`;
     }
-    if (dt) onDate(dt, manual);
+    let m = got.length ? `${got.join(', ')}을(를) 읽었어요.${how} 맞는지 확인하고 저장해 주세요.` : '읽지 못했어요. 더 가까이 찍거나 직접 입력해 주세요.';
+    if (d?.choices) m = (got.length ? `${got.join(', ')}을(를) 읽었어요. ` : '') + '아래에서 날짜 순서를 골라 주세요.';
+    if (raw) m += ` 사진 속 날짜 글자: "${raw}"` + (d ? '' : ' (날짜로 바꾸지 못했어요. 직접 넣어 주세요.)');
+    msg(m);
   } catch (e) {
-    status(esc(e.message || e));
-  } finally {
-    busy = false;
-    if (!pending && phase === 'date') schedule();
-  }
+    if (e?.code === 'not_granted') { sample = null; drawThumbs(); msg('AI 사용이 허용되지 않아 직접 입력해 주세요.'); }
+    else if (e?.code === 'rate_limited') msg('잠시 사용량이 많아요. 조금 뒤 "AI로 읽기"를 다시 눌러 주세요.');
+    else msg('읽는 중 문제가 생겼어요. 다시 눌러 보거나 직접 입력해 주세요.');
+  } finally { reading = false; $('bAI').disabled = false; }
 }
-$('bShot').onclick = () => {
-  if (!stream) { status('먼저 카메라를 켜 주세요'); return; }
-  if (phase === 'tag') { readTag(); return; }
-  tick(true);
-};
+$('bAI').onclick = readPhotos;
 
-function hoursLeft(dt) { return (new Date(dt) - Date.now()) / 36e5; }
-function onDate(dt, manual) {
-  const k = dt.getTime();
-  if (!isNear(dt, S.kind)) { if (manual) toast(`${fmt(dt, S.kind)} · 아직 여유 있어요 (${left(dt, S.kind)})`); return; }
-  if (!manual && lastHit.k === k && Date.now() - lastHit.t < 15000) return;
-  lastHit = { k, t: Date.now() };
-  pending = { exp: k, kind: S.kind };
-  navigator.vibrate?.([200, 80, 200]);
-  phase = 'tag';
-  $('box').classList.add('tag');
-  $('hint').textContent = '노란 칸 안에 이 상품의 가격표를 맞춰 주세요';
-  status(`임박 상품 발견! 가격표를 비추고 <b>가격표 촬영</b>을 눌러 주세요`);
-  $('bShot').textContent = '가격표 촬영';
-  $('bShot').classList.add('pri');
-  renderAlert();
-}
-function renderAlert(name = '', price = '') {
-  if (!pending) { $('alertBox').innerHTML = ''; return; }
-  const exp = hoursLeft(pending.exp) < 0, kd = pending.kind;
-  $('alertBox').innerHTML = `<div class="alert ${exp ? 'exp' : ''}">
-    <h2>${exp ? '기한 지남' : kd === 'room' ? left(pending.exp, kd) : left(pending.exp, kd) + ' 남음'}</h2>
-    <p>${KN[kd]} · 소비기한 ${fmt(pending.exp, kd)}</p>
-    ${lastName && !name ? `<button class="same" id="aSame">방금 기록한 상품과 같아요: ${esc(lastName)}</button>` : ''}
-    <input id="aName" placeholder="상품명 (가격표 촬영하면 자동으로 채워져요)" value="${esc(name)}">
-    <input id="aPrice" inputmode="numeric" placeholder="가격 (선택)" value="${esc(price)}">
-    <div class="row">
-      <button id="aSave" class="pri">저장</button>
-      <button id="aSkip">건너뛰기</button>
-    </div></div>`;
-  $('aSave').onclick = () => {
-    const nm = $('aName').value.trim();
-    items.push({ id: Date.now(), kind: pending.kind, name: nm || '이름 없는 상품', price: $('aPrice').value.replace(/[^\d]/g, ''), exp: pending.exp, at: Date.now(), done: false });
-    if (nm) { lastName = nm; lastPrice = $('aPrice').value; }
-    save('fx-items', items); updCount();
-    toast('저장했어요'); resetScan();
-  };
-  $('aSkip').onclick = resetScan;
-  if ($('aSame')) $('aSame').onclick = () => { $('aName').value = lastName; $('aPrice').value = lastPrice; $('aSame').remove(); };
-}
-function resetScan() {
-  pending = null; phase = 'date';
-  $('box').classList.remove('tag');
-  $('hint').textContent = hintText();
-  $('bShot').textContent = '지금 인식'; $('bShot').classList.remove('pri');
-  renderAlert();
-  if (stream) { status('스캔 중이에요'); restartLoop(); }
-}
-
-async function readTag() {
-  if (busy) return;
-  busy = true;
-  const keepName = $('aName')?.value, keepPrice = $('aPrice')?.value;
+async function saveItem(again) {
+  const name = $('fName').value.trim(), date = $('fDate').value;
+  if (!date) { msg('소비기한 날짜를 넣어 주세요.'); $('fDate').focus(); return; }
+  const q = parseInt($('fQty').value, 10);
+  const it = { name: name || '이름 없는 상품', price: price(), qty: q > 0 ? Math.min(q, 999) : 0, date, time: st.kind === 'fresh' ? $('fTime').value : '', kind: st.kind, done: false, at: Date.now() };
+  const id = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   try {
-    status('가격표를 읽는 중…');
-    let name = '', price = '';
-    if (S.mode === 'ai') {
-      const r = await claude(grab(1100), 'tag');
-      name = r?.name || ''; price = String(r?.price ?? '').replace(/[^\d]/g, '');
-    } else {
-      const txt = await ocr(boost(grab(1400)), 'kor+eng');
-      const lines = txt.split('\n').map(s => s.trim()).filter(Boolean);
-      const pm = txt.replace(/\s/g, '').match(/(\d{1,3}(?:,\d{3})+|\d{3,6})원?/g) || [];
-      price = (pm.map(s => s.replace(/[^\d]/g, '')).filter(n => +n >= 300 && +n <= 100000).sort((a, b) => b - a)[0]) || '';
-      name = lines.filter(l => /[가-힣]{2,}/.test(l)).map(l => l.replace(/[\d,원₩]+/g, '').replace(/[^\w가-힣()&+\-/ ]/g, '').trim())
-        .filter(l => !/행사|할인|원산지|단위|판매가|가격/.test(l)).sort((a, b) => b.length - a.length)[0] || '';
-    }
-    renderAlert(name || keepName || '', price || keepPrice || '');
-    status(name ? '읽은 내용이 맞는지 확인하고 <b>저장</b>을 눌러 주세요' : '상품명을 못 읽었어요. 다시 찍거나 직접 입력해 주세요');
-  } catch (e) {
-    status(esc(e.message || e));
-  } finally { busy = false; }
+    if (db) await db.doc(`data/users/${uid}/${id}`).set(it);
+    else { items.push({ id, ...it }); saveLocal(); render(); }
+  } catch { msg('저장하지 못했어요. 다시 눌러 주세요.'); return; }
+  pushUndo('exp', `저장 "${it.name}"`, [{ id, data: null }]);
+  toast('저장했어요');
+  clearPhotos(); $('fDate').value = ''; $('fTime').value = '23:59'; $('fQty').value = ''; $('orderPick').hidden = true;
+  if (again) { msg(`"${it.name}" 그대로예요. 다른 날짜만 넣거나 사진을 찍어 주세요.`); $('fDate').focus(); }
+  else { $('fName').value = ''; setPrice(''); msg(''); }
 }
-
-/* manual entry */
-$('bManual').onclick = () => {
-  const room = S.kind === 'room', v = room ? $('mDay').value : $('mDate').value;
-  if (!v) { toast(room ? '날짜를 먼저 골라 주세요' : '날짜와 시간을 먼저 골라 주세요'); return; }
-  const dt = room ? new Date(v + 'T23:59') : new Date(v);
-  pending = { exp: dt.getTime(), kind: S.kind }; phase = 'tag';
-  $('box').classList.add('tag'); clearTimeout(timer);
-  $('hint').textContent = '노란 칸 안에 이 상품의 가격표를 맞춰 주세요';
-  $('bShot').textContent = '가격표 촬영'; $('bShot').classList.add('pri');
-  renderAlert();
-};
+$('bSave').onclick = () => saveItem(false);
+$('bAgain').onclick = () => saveItem(true);
 
 /* ---------- list ---------- */
-const p2 = n => String(n).padStart(2, '0');
-function fmt(t, kind = S.kind) {
-  const d = new Date(t);
-  return kind === 'room' ? `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}` : `${d.getMonth() + 1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
-}
-/* whole calendar days from today to the expiry date */
-function daysLeft(t) { const d = new Date(t), n = new Date(); return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); }
-function left(t, kind = S.kind) {
-  const h = hoursLeft(t);
-  if (h < 0) return '지남';
-  if (kind === 'room') { const n = daysLeft(t); return n <= 0 ? '오늘까지' : 'D-' + n; }
-  if (h < 1) return Math.max(1, Math.round(h * 60)) + '분';
-  if (h < 48) return Math.floor(h) + '시간';
-  return Math.floor(h / 24) + '일';
-}
-function cls(t, kind) {
-  const h = hoursLeft(t);
-  if (h < 0) return 'b-exp';
-  if (kind === 'room') { const n = daysLeft(t); return n <= 7 ? 'b-hot' : isNear(t, 'room') ? 'b-warm' : 'b-ok'; }
-  return h < 3 ? 'b-hot' : h <= S.th ? 'b-warm' : 'b-ok';
-}
-const shown = () => items.filter(i => S.filter === 'all' || i.kind === S.filter);
-const ym = t => { const d = new Date(t); return `${d.getFullYear()}년 ${d.getMonth() + 1}월`; };
-function renderList() {
-  items.sort((a, b) => (a.done - b.done) || (a.exp - b.exp));
+const shown = () => items.filter(i => st.filter === 'all' || i.kind === st.filter)
+  .sort((a, b) => (a.done - b.done) || (expOf(a) - expOf(b)));
+/* near: still sellable. waste: past its date, or already marked as thrown away */
+const isWaste = it => it.done || hoursLeft(it) < 0;
+function split() {
   const list = shown();
-  let prev = '';
-  $('list').innerHTML = list.length ? list.map(it => {
-    const g = it.done ? '폐기 완료' : ym(it.exp), head = g !== prev ? `<li class="grp">${g}</li>` : '';
-    prev = g;
-    return `${head}
-    <li class="${it.done ? 'done' : ''}">
-      <span class="badge ${cls(it.exp, it.kind)}">${left(it.exp, it.kind)}</span>
-      <div><div class="nm">${esc(it.name)}${S.filter === 'all' ? `<span class="kind">${KN[it.kind]}</span>` : ''}</div><div class="sub">기한 ${fmt(it.exp, it.kind)}${it.price ? ' · ' + (+it.price).toLocaleString('ko-KR') + '원' : ''}</div></div>
-      <div class="acts"><button data-done="${it.id}">${it.done ? '되돌리기' : '폐기 완료'}</button><button data-del="${it.id}" aria-label="삭제">삭제</button></div>
-    </li>`;
-  }).join('') : '<li class="empty" style="display:block">아직 기록한 임박 상품이 없어요.</li>';
-  updCount();
+  return {
+    near: list.filter(i => !isWaste(i)),
+    todo: list.filter(i => !i.done && hoursLeft(i) < 0),
+    gone: list.filter(i => i.done)
+  };
 }
-$('list').onclick = e => {
-  const d = e.target.dataset;
-  if (d.done) { const it = items.find(i => i.id == d.done); it.done = !it.done; }
-  else if (d.del) items = items.filter(i => i.id != d.del);
-  else return;
-  save('fx-items', items); renderList();
-};
-$('bClear').onclick = () => { items = items.filter(i => !i.done); save('fx-items', items); renderList(); };
-$('bCopy').onclick = async () => {
-  const live = shown().filter(i => !i.done);
-  const title = S.filter === 'all' ? '' : KN[S.filter] + ' ';
+function row(it) {
+  const exp = hoursLeft(it) < 0;
+  return `<li class="it ${it.done ? 'done' : ''}">
+      <span class="badge ${it.done ? 'b-gone' : cls(it)}">${it.done ? '폐기함' : esc(left(it))}</span>
+      <div><div class="nm">${esc(it.name)}${st.filter === 'all' ? `<span class="tag">${KN[it.kind] || ''}</span>` : ''}</div>
+      <div class="sub">기한 ${esc(fmt(it))}${it.qty ? ' · ' + (+it.qty) + '개' : ''}${it.price ? ' · ' + (+it.price).toLocaleString('ko-KR') + '원' : ''}</div></div>
+      <div class="acts"><button data-done="${esc(it.id)}" class="${!it.done && exp ? 'urge' : ''}">${it.done ? '되돌리기' : '폐기 완료'}</button><button data-del="${esc(it.id)}">삭제</button></div>
+    </li>`;
+}
+function render() {
+  document.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === st.filter));
+  const { near, todo, gone } = split();
   let prev = '';
-  const txt = live.length ? `[${title}소비기한 임박 상품]` + live.map(i => {
-    const g = ym(i.exp), head = g !== prev ? `\n\n${g}` : '';
-    prev = g;
-    return `${head}\n- ${i.name} : ${fmt(i.exp, i.kind)} (${left(i.exp, i.kind)}${i.kind === 'fresh' && hoursLeft(i.exp) >= 0 ? ' 남음' : ''})`;
-  }).join('') : '임박 상품 없음';
-  try { await navigator.clipboard.writeText(txt); toast('복사했어요. 메신저에 붙여 넣으세요'); } catch { toast('복사하지 못했어요'); }
+  const nearHtml = near.length ? near.map(it => {
+    const g = ym(it), head = g !== prev ? `<li class="grp">${esc(g)}</li>` : '';
+    prev = g; return head + row(it);
+  }).join('') : '<li class="empty">임박 상품이 없어요.</li>';
+  const wasteHtml = (todo.length ? `<li class="grp warn">기한 지남 · 폐기 필요</li>${todo.map(row).join('')}` : '')
+    + (gone.length ? `<li class="grp">폐기 완료</li>${gone.map(row).join('')}` : '')
+    || '<li class="empty">폐기 상품이 없어요.</li>';
+  $('list').innerHTML = items.length
+    ? `<li class="sec">임박 상품 <span>${near.length}건</span></li>${nearHtml}<li class="sec waste">폐기 상품 <span>${todo.length + gone.length}건</span></li>${wasteHtml}`
+    : '<li class="empty">아직 기록한 상품이 없어요. 위에서 사진을 찍어 추가해 보세요.</li>';
+  const all = items.filter(i => !isWaste(i)).length, need = items.filter(i => !i.done && hoursLeft(i) < 0).length;
+  $('cnt').textContent = [all ? `임박 ${all}건` : '', need ? `폐기 필요 ${need}건` : ''].filter(Boolean).join(' · ');
+}
+document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { st.filter = b.dataset.f; keep(); render(); });
+$('list').onclick = async e => {
+  const { done, del } = e.target.dataset;
+  const id = done || del; if (!id) return;
+  const it = items.find(i => i.id === id); if (!it) return;
+  const snap = expSnap([id]), label = del ? `삭제 "${it.name}"` : it.done ? `폐기 취소 "${it.name}"` : `폐기 표시 "${it.name}"`;
+  try {
+    pushUndo('exp', label, snap);
+    if (db) {
+      const ref = db.doc(`data/users/${uid}/${id}`);
+      if (del) await ref.delete(); else await ref.update({ done: !it.done });
+    } else {
+      if (del) items = items.filter(i => i.id !== id); else it.done = !it.done;
+      saveLocal(); render();
+    }
+  } catch { undoStack.exp.pop(); drawUndo(); toast('바꾸지 못했어요. 다시 눌러 주세요'); }
 };
-function updCount() { const n = items.filter(i => !i.done).length; $('cnt').textContent = n ? `임박 ${n}개` : ''; }
+$('bClear').onclick = async () => {
+  const done = items.filter(i => i.done);
+  if (!done.length) { toast('비울 폐기 완료 항목이 없어요'); return; }
+  pushUndo('exp', `폐기 완료 비우기 ${done.length}건`, expSnap(done.map(i => i.id)));
+  if (db) { for (const it of done) { try { await db.doc(`data/users/${uid}/${it.id}`).delete(); } catch {} } }
+  else { items = items.filter(i => !i.done); saveLocal(); render(); }
+  toast(`${done.length}개를 지웠어요`);
+};
+/* wipe everything shown under the current filter, after a warning */
+const wipeTargets = () => items.filter(i => st.filter === 'all' || i.kind === st.filter);
+$('bWipe').onclick = () => {
+  const t = wipeTargets();
+  if (!t.length) { toast('지울 기록이 없어요'); return; }
+  const near = t.filter(i => !isWaste(i)).length, waste = t.length - near;
+  $('wipeT').textContent = st.filter === 'all' ? '목록을 모두 지울까요?' : `${KN[st.filter]} 목록을 모두 지울까요?`;
+  $('wipeP').textContent = `임박 상품 ${near}건, 폐기 상품 ${waste}건, 모두 ${t.length}건을 지워요.` + (st.filter === 'all' ? '' : ` 다른 분류의 기록은 남아요.`);
+  $('wipeDlg').showModal(); $('wipeNo').focus();
+};
+$('wipeNo').onclick = () => $('wipeDlg').close();
+$('wipeYes').onclick = async () => {
+  $('wipeDlg').close();
+  const t = wipeTargets(); let fail = 0;
+  pushUndo('exp', `전체 삭제 ${t.length}건`, expSnap(t.map(i => i.id)));
+  if (db) { for (const it of t) { try { await db.doc(`data/users/${uid}/${it.id}`).delete(); } catch { fail++; } } }
+  else { const ids = new Set(t.map(i => i.id)); items = items.filter(i => !ids.has(i.id)); saveLocal(); render(); }
+  toast(fail ? `${t.length - fail}건을 지웠어요. ${fail}건은 못 지웠으니 다시 눌러 주세요` : `${t.length}건을 모두 지웠어요`);
+};
+const qn = i => i.qty ? ` ${+i.qty}개` : '';
+$('bCopy').onclick = async () => {
+  const { near, todo, gone } = split();
+  const d = new Date(), kind = st.filter === 'all' ? '' : KN[st.filter] + ' ';
+  let prev = '';
+  const nearTxt = near.length ? near.map(i => {
+    const g = ym(i), head = g !== prev ? `\n${g}` : ''; prev = g;
+    return `${head}\n- ${i.name}${qn(i)} : ${fmt(i)} (${left(i)})`;
+  }).join('') : '\n- 없음';
+  const waste = [...gone, ...todo];
+  const wasteTxt = waste.length ? waste.map(i => `\n- ${i.name}${qn(i)} : ${fmt(i)}${i.done ? '' : ' (아직 폐기 전)'}`).join('') : '\n- 없음';
+  const txt = `[${d.getMonth() + 1}/${d.getDate()} ${kind}소비기한 점검]\n\n■ 임박 상품 ${near.length}건${nearTxt}\n\n■ 폐기 상품 ${waste.length}건${wasteTxt}`;
+  try { await navigator.clipboard.writeText(txt); toast('복사했어요. 사장님께 붙여 넣어 보내세요'); } catch { toast('복사하지 못했어요'); }
+};
 
 let tt; function toast(m) { document.querySelector('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.append(d); clearTimeout(tt); tt = setTimeout(() => d.remove(), 2500); }
 
-setInterval(() => { if (!$('tab-list').hidden) renderList(); else updCount(); }, 60000);
-renderSet(); updCount();
+/* ---------- storage ---------- */
+function saveLocal() { try { localStorage.setItem('fx-items-local', JSON.stringify(items)); } catch {} }
+function useLocal(why) {
+  if (localOnly) return;
+  localOnly = true; db = null;
+  try { items = JSON.parse(localStorage.getItem('fx-items-local') || '[]'); } catch { items = []; }
+  $('note').textContent = '기록은 이 기기 브라우저에만 저장돼요. 사진은 읽을 때만 제미나이로 보내고 저장하지 않아요.';
+  render(); tobBoot();
+}
+async function boot() {
+  const use = n => window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+  use('sample').then(async s => {
+    if (!s) return;
+    try { const lim = await s.limits(); if (!lim?.images) return; } catch { return; }
+    sample = s; drawThumbs(); tRender();
+  });
+  const failTimer = setTimeout(() => { if (!items.length && !db) useLocal('기록 저장소에 연결하지 못했어요.'); }, 10000);
+  const [d, u] = await Promise.all([use('db'), use('user')]);
+  if (localOnly) return;
+  if (!d || !u) { clearTimeout(failTimer); useLocal(''); return; }
+  try { uid = await u.id(); } catch {}
+  if (!uid) { clearTimeout(failTimer); useLocal('계정을 확인하지 못했어요.'); return; }
+  db = d;
+  db.collection(`data/users/${uid}`).onSnapshot(snap => {
+    clearTimeout(failTimer);
+    items = snap.docs.map(x => ({ id: x.id, ...x.data() })).filter(i => i.date);
+    render();
+  }, () => { clearTimeout(failTimer); useLocal('기록 저장소에 연결하지 못했어요.'); });
+  tobBoot();
+}
+
+/* ---------- undo ----------
+   Each tab keeps its own list of what was changed, newest last. An entry holds how things were
+   before the change: documents to put back, or null for ones that did not exist yet. */
+const undoStack = { exp: [], tob: [] };
+let undoBusy = false;
+function pushUndo(tab, label, snap, key) {
+  const st2 = undoStack[tab], top = st2[st2.length - 1];
+  /* repeated taps on the same counter are one step, so undo goes back to before the first tap */
+  if (key && top?.key === key && Date.now() - top.t < 5000) { top.t = Date.now(); return; }
+  st2.push({ label, snap, key, t: Date.now() });
+  if (st2.length > 30) st2.shift();
+  drawUndo();
+}
+function drawUndo() {
+  const top = undoStack[st.tab]?.[undoStack[st.tab].length - 1], b = $('undo');
+  if (!b) return;
+  b.hidden = !top;
+  if (top) { b.textContent = `↶ 실행취소: ${top.label}`; b.setAttribute('aria-label', `실행취소, ${top.label}`); }
+}
+const expSnap = ids => ids.map(id => {
+  const it = items.find(i => i.id === id); if (!it) return { id, data: null };
+  const { id: _, ...d } = it; return { id, data: JSON.parse(JSON.stringify(d)) };
+});
+function tUndo(label, key) { const id = tCurId; if (!id || !tSess[id]) return; pushUndo('tob', label, { id, data: JSON.parse(JSON.stringify(tSess[id])) }, key); }
+$('undo').onclick = async () => {
+  if (undoBusy) return;
+  const tab = st.tab, u = undoStack[tab].pop(); if (!u) return;
+  undoBusy = true; drawUndo();
+  try {
+    if (tab === 'exp') {
+      if (db) for (const { id, data } of u.snap) { const r = db.doc(`data/users/${uid}/${id}`); if (data) await r.set(data); else await r.delete(); }
+      else { for (const { id, data } of u.snap) { items = items.filter(i => i.id !== id); if (data) items.push({ id, ...data }); } saveLocal(); render(); }
+    } else {
+      const { id, data } = u.snap;
+      $('tReview').hidden = true;
+      if (data) { tSess[id] = JSON.parse(JSON.stringify(data)); tCurId = id; st.tob = id; keep(); tSave(id); }
+      else {
+        delete tSess[id]; clearTimeout(tTimers[id]); tDirty.delete(id);
+        if (tCurId === id) { tCurId = null; st.tob = null; keep(); }
+        if (db) await db.doc(`data/users/${uid}/lists/tobacco/${id}`).delete();
+        else { try { localStorage.setItem('fx-tob', JSON.stringify(tSess)); } catch {} }
+      }
+      tRender();
+    }
+    toast(`되돌렸어요: ${u.label}`);
+  } catch { undoStack[tab].push(u); toast('되돌리지 못했어요. 다시 눌러 주세요'); }
+  finally { undoBusy = false; drawUndo(); }
+};
+
+/* ---------- tabs ---------- */
+function showTab(t) {
+  st.tab = t === 'tob' ? 'tob' : 'exp'; keep();
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === st.tab));
+  $('tab-exp').hidden = st.tab !== 'exp'; $('tab-tob').hidden = st.tab !== 'tob';
+  $('cnt').hidden = st.tab !== 'exp';
+  drawUndo();
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+/* ---------- tobacco stock check ----------
+   One document per category (e.g. "국산 일반"): the receipt's lines with the system stock,
+   and what was counted: loose packs on the shelf (l) and cartons in storage (c, 10 packs each). */
+const PACKS = 10;
+let tSess = {}, tCurId = st.tob, tPhotos = [], tFilter = 'all', tDirty = new Set(), tReady = false, tDelArm = 0;
+const tMsg = t => $('tMsg').textContent = t;
+const norm = s => String(s || '').replace(/^K\)/i, '').replace(/\s+/g, '').toLowerCase();
+/* a product is finished only when both the shelf (l) and the cartons (c) have been counted */
+/* no cartons counted means no cartons in stock: the loose count alone is the stock.
+   Only cartons counted (no loose yet) is still unfinished. */
+const actual = it => it.l == null ? null : it.l + (it.c ?? 0) * PACKS;
+const half = it => it.l == null && it.c != null;
+const diffOf = it => { const a = actual(it); return a == null ? null : a - it.s; };
+const cur = () => tSess[tCurId] || null;
+const today2 = () => { const d = new Date(); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`; };
+
+/* saving: one write at a time per document, and only after edits settle */
+const tTimers = {}, tBusy = {};
+function tSave(id) {
+  tDirty.add(id); clearTimeout(tTimers[id]);
+  tTimers[id] = setTimeout(() => tFlush(id), 700);
+}
+async function tFlush(id) {
+  if (tBusy[id]) { tSave(id); return; }
+  const s = tSess[id]; if (!s) return;
+  tBusy[id] = true;
+  try {
+    if (db) await db.doc(`data/users/${uid}/lists/tobacco/${id}`).set(s);
+    else { try { localStorage.setItem('fx-tob', JSON.stringify(tSess)); } catch {} }
+    tDirty.delete(id);
+  } catch { tMsg('저장하지 못했어요. 인터넷 연결을 확인해 주세요. 화면의 숫자는 그대로 있어요.'); }
+  finally { tBusy[id] = false; }
+}
+
+function tRender() {
+  const ids = Object.keys(tSess).sort((a, b) => (tSess[a].at || 0) - (tSess[b].at || 0));
+  if (tCurId && !tSess[tCurId]) tCurId = null;
+  $('tSess').innerHTML = ids.map(id => `<button type="button" data-s="${esc(id)}" aria-pressed="${id === tCurId}">${esc(tSess[id].label || '분류')}</button>`).join('')
+    + `<button type="button" data-s="" aria-pressed="${!tCurId}">+ 새 분류</button>`;
+  const s = cur();
+  $('tNew').hidden = !!s; $('tCur').hidden = !s; $('tBody').hidden = !s;
+  $('tRead').hidden = !(sample && tPhotos.length); $('tRead').textContent = `재고 읽기 (${tPhotos.length}장)`;
+  $('tThumbs').innerHTML = tPhotos.map((p, i) => `<div><img src="${p.url}" alt="재고 사진 ${i + 1}"><button data-trm="${i}" aria-label="사진 ${i + 1} 빼기">×</button></div>`).join('');
+  if (!s) return;
+  const its = s.items, counted = its.filter(i => actual(i) != null), bad = counted.filter(i => diffOf(i) !== 0);
+  const sysSum = its.reduce((a, i) => a + (+i.s || 0), 0);
+  $('tSum').innerHTML = `<div><b>${its.length}</b><span>상품</span></div><div><b>${sysSum}</b><span>전산 재고(갑)</span></div><div><b>${counted.length}</b><span>센 상품</span></div><div class="${bad.length ? 'bad' : ''}"><b>${bad.length}</b><span>안 맞음</span></div>`;
+  $('tBadN').textContent = bad.length ? `${bad.length}개` : '';
+  /* a + and a - of the same size on two strengths of one product usually means they were mixed up when counting */
+  const swapOf = it => {
+    const d = diffOf(it), me = its.indexOf(it);
+    const j = siblings(its, me).find(j => j !== me && actual(its[j]) != null && diffOf(its[j]) === -d);
+    return j == null ? null : its[j];
+  };
+  $('tBad').innerHTML = bad.length ? bad.map(i => {
+    const w = swapOf(i);
+    return `<li>${esc(i.n)} ${i.s} → ${actual(i)} <b>(${diffOf(i) > 0 ? '+' : ''}${diffOf(i)})</b>${w ? `<small class="swap">"${esc(w.n)}"(${diffOf(w) > 0 ? '+' : ''}${diffOf(w)})과 합치면 맞아요. 두 용량·두께를 바꿔 센 건 아닌지 확인해 보세요.</small>` : ''}</li>`;
+  }).join('')
+    : `<li class="empty">${counted.length ? '센 상품은 모두 맞아요.' : '아직 센 상품이 없어요. 매대와 보루 사진을 찍어 주세요.'}</li>`;
+  const halves = its.filter(half).length;
+  $('tZero').hidden = !halves; $('tZero').textContent = `보루만 센 상품 ${halves}개: 낱개를 0으로 채우기`;
+  document.querySelectorAll('[data-tf]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tf === tFilter));
+  const rows = its.map((it, i) => ({ it, i })).filter(({ it }) => tFilter === 'all' || (tFilter === 'todo' ? actual(it) == null : actual(it) != null && diffOf(it) !== 0));
+  $('tList').innerHTML = rows.length ? rows.map(({ it, i }) => {
+    const a = actual(it), d = diffOf(it);
+    const res = half(it) ? `<span class="res todo">?갑 + ${it.c}보루</span>` : a == null ? '<span class="res todo">아직 안 셈</span>' : d === 0 ? `<span class="res ok">${a} 맞음</span>` : `<span class="res bad">${a} (${d > 0 ? '+' : ''}${d})</span>`;
+    const ctr = (k, label) => `<div class="ctr"><span>${label}</span><button type="button" data-op="${k}-" data-i="${i}" aria-label="${label} 빼기">−</button><input type="number" inputmode="numeric" min="0" data-k="${k}" data-i="${i}" value="${it[k] ?? ''}" placeholder="–" aria-label="${esc(it.n)} ${label}"><button type="button" data-op="${k}+" data-i="${i}" aria-label="${label} 더하기">+</button></div>`;
+    return `<li class="ti"><div class="tn">${esc(it.n)}<div class="sub">전산 <input type="number" inputmode="numeric" min="0" data-k="s" data-i="${i}" value="${it.s}" aria-label="${esc(it.n)} 전산 재고"> 갑</div></div>${res}
+      <div class="ctrs">${ctr('l', '낱개')}${ctr('c', '보루')}</div></li>`;
+  }).join('') : '<li class="empty">해당하는 상품이 없어요.</li>';
+}
+/* only redraw the result parts of one row while typing, so the focused field stays put */
+function tPatch(i) {
+  const s = cur(); if (!s) return;
+  const keepFocus = document.activeElement;
+  tRender();
+  if (keepFocus?.dataset?.i != null) $('tList').querySelector(`input[data-i="${keepFocus.dataset.i}"][data-k="${keepFocus.dataset.k}"]`)?.focus();
+}
+
+$('tSess').onclick = e => {
+  const b = e.target.closest('[data-s]'); if (!b) return;
+  tCurId = b.dataset.s || null; st.tob = tCurId; keep();
+  tMsg(''); $('tReview').hidden = true; tDelArm = 0; $('tDel').textContent = '이 분류 지우기'; tRender();
+};
+document.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { tFilter = b.dataset.tf; tRender(); });
+$('tThumbs').onclick = e => {
+  const i = e.target.dataset.trm; if (i == null) return;
+  URL.revokeObjectURL(tPhotos[i].url); tPhotos.splice(+i, 1); tRender();
+};
+$('tList').onclick = e => {
+  const b = e.target.closest('[data-op]'); if (!b) return;
+  const s = cur(), it = s.items[+b.dataset.i], k = b.dataset.op[0], up = b.dataset.op[1] === '+';
+  tUndo(`${it.n} ${k === 'l' ? '낱개' : '보루'} 수정`, `${tCurId}:${b.dataset.i}:${k}`);
+  it[k] = Math.max(0, (it[k] ?? 0) + (up ? 1 : -1));
+  tSave(tCurId); tRender();
+};
+$('tList').addEventListener('change', e => {
+  const t = e.target; if (t.dataset.i == null) return;
+  const it = cur().items[+t.dataset.i], v = t.value.trim();
+  tUndo(`${it.n} ${{ s: '전산', l: '낱개', c: '보루' }[t.dataset.k]} 수정`, `${tCurId}:${t.dataset.i}:${t.dataset.k}`);
+  if (t.dataset.k === 's') it.s = Math.max(0, parseInt(v, 10) || 0);
+  else it[t.dataset.k] = v === '' ? null : Math.max(0, parseInt(v, 10) || 0);
+  tSave(tCurId); tPatch(+t.dataset.i);
+});
+
+/* photos: receipts build the sheet; shelf and carton photos fill in counts */
+document.querySelectorAll('#tab-tob input[type=file]').forEach(inp => inp.onchange = async e => {
+  const kind = inp.dataset.t, files = [...(e.target.files || [])]; e.target.value = '';
+  if (!files.length) { tMsg('사진이 전달되지 않았어요. 다시 찍거나 앨범에서 골라 주세요.'); return; }
+  tMsg('사진을 받는 중이에요…');
+  const blobs = [];
+  const cap = kind === 'rc' ? Math.max(0, STOCK_MAX - tPhotos.length) : 4;
+  if (kind === 'rc' && !cap) { tMsg(`사진은 ${STOCK_MAX}장까지예요. "재고 읽기"를 눌러 주세요.`); return; }
+  for (const f of files.slice(0, cap)) { try { blobs.push(await shrink(f)); } catch {} }
+  if (!blobs.length) { tMsg('사진을 열지 못했어요. 앨범에서 다시 골라 주세요.'); return; }
+  if (kind === 'rc') {
+    for (const b of blobs) if (tPhotos.length < STOCK_MAX) tPhotos.push({ blob: b, url: URL.createObjectURL(b) });
+    tMsg(sample ? `재고 사진 ${tPhotos.length}장. 포스기 화면이면 페이지를 넘겨 계속 찍고, 다 찍었으면 "재고 읽기"를 눌러 주세요.${files.length > cap ? ` ${STOCK_MAX}장까지만 넣었어요.` : ''}` : 'API 키가 없어(⚙ 설정) 재고 사진을 읽을 수 없어요.');
+    tRender();
+  } else if (kind === 'pos') readPos(blobs[0]);
+  else countPhoto(kind, blobs);
+});
+
+/* POS screen photo -> the category it shows, written into the category name field */
+const shortCat = parts => parts.map(p => String(p).replace(/\s+/g, ' ').trim().replace(/담배$/, '').trim()).filter(Boolean).join(' ').slice(0, 30);
+async function readPos(blob) {
+  if (!sample) { tMsg('API 키가 없어(⚙ 설정) 화면을 읽을 수 없어요. 분류 이름을 직접 적어 주세요.'); return; }
+  tMsg('AI가 포스기 화면에서 분류를 읽는 중이에요…');
+  const prompt = `편의점 포스기(POS) 화면 사진입니다. 담배 재고 조회나 재고조사 화면에서 지금 고른 상품 분류를 읽으세요.
+분류는 보통 "국산담배 > 일반담배"처럼 큰 분류와 작은 분류로 나뉘어 있어요. 화면에서 선택되어 색이 다르거나 강조된 탭·버튼·항목, 또는 화면 제목이나 조회 조건 칸에 적힌 분류를 찾으세요.
+path에는 큰 분류부터 작은 분류까지 화면 글자 그대로 적으세요. 분류를 찾을 수 없으면 path를 빈 목록으로 두세요. 선택된 것이 무엇인지 확실하지 않으면 sure를 false로 하세요.
+JSON 하나로만 답하세요: {"path":["국산담배","일반담배"],"sure":true}`;
+  try {
+    const v = await sample.json(prompt, { images: [blob], modelTier: 'quick' });
+    const path = (Array.isArray(v?.path) ? v.path : []).map(x => String(x || '').slice(0, 20)).filter(Boolean);
+    const label = shortCat(path);
+    if (!label) { tMsg('화면에서 분류를 찾지 못했어요. 분류가 보이게 다시 찍거나 직접 적어 주세요.'); return; }
+    $('tLabel').value = label;
+    const dup = Object.values(tSess).some(x => norm(x.label) === norm(label));
+    tMsg(`분류 이름을 "${label}"(으)로 적었어요 (화면: ${path.join(' > ')}).${v?.sure === false ? ' 확실하지 않으니 맞는지 확인해 주세요.' : ''}${dup ? ' 같은 이름의 분류가 이미 있어요.' : ''} 이제 영수증을 찍어 주세요.`);
+  } catch (e) {
+    if (e?.code === 'rate_limited') tMsg('잠시 사용량이 많아요. 조금 뒤 다시 찍어 주세요.');
+    else tMsg('읽는 중 문제가 생겼어요. 다시 찍거나 분류 이름을 직접 적어 주세요.');
+  }
+}
+
+/* stock photos: a printed receipt or POS screens (about 10 rows a page), read a few photos per call */
+const STOCK_MAX = 30, STOCK_BATCH = 5;
+async function readReceipt() {
+  if (!sample || !tPhotos.length) return;
+  $('tRead').disabled = true;
+  const photos = [...tPhotos], batches = [];
+  for (let i = 0; i < photos.length; i += STOCK_BATCH) batches.push(photos.slice(i, i + STOCK_BATCH));
+  const rows = [], pages = new Set(), cats = [];
+  let pageTotal = 0, count = null, total = null, pos = false, receipt = false;
+  try {
+    for (let bi = 0; bi < batches.length; bi++) {
+      const b = batches[bi];
+      tMsg(`AI가 재고 사진을 읽는 중이에요… ${batches.length > 1 ? `(${bi + 1}/${batches.length}묶음, ` : '('}묶음마다 20~40초)`);
+      const prompt = `편의점 담배 재고 사진 ${b.length}장입니다. POS에서 출력한 재고 영수증이거나, 포스기 화면의 재고 조회 목록(한 화면에 10줄쯤)을 찍은 거예요. 여러 장이 이어지는 페이지일 수 있어요.
+각 줄의 상품명과 현재 재고 숫자를 읽으세요.
+- name: 상품명. 맨 앞 "K)" 같은 접두어는 빼고, 나머지 글자와 띄어쓰기는 화면이나 영수증 그대로.
+- qty: 현재 재고. 포스기 화면에 숫자 칸이 여러 개면(전일재고·입고·판매·현재고 등) 현재 재고(현재고, 재고, 재고수량) 칸의 숫자를 적으세요.
+- 같은 줄이 여러 사진에 겹쳐 보이면 한 번만 적으세요. 페이지 순서와 위에서 아래 순서를 지키세요.
+- 화면 반사나 흐림으로 이름이나 숫자가 확실하지 않은 줄은 sure를 false로 하세요.
+- source: 영수증이면 "receipt", 포스기 화면이면 "pos".
+- pages: 포스기 화면에 "1/8", "3 / 8 페이지" 같은 페이지 표시가 보이면 사진마다 적으세요(예: ["1/8","2/8"]). 없으면 빈 목록.
+- count: 영수증의 "총 : N 건"이나 화면의 전체 건수가 보이면 그 숫자, 없으면 null.
+- total: 영수증의 "합계 : N 개"나 화면의 재고 합계가 보이면 그 숫자, 없으면 null.
+- category: 분류(예: 국산담배 > 일반담배)가 보이면 큰 분류부터 목록으로, 없으면 빈 목록.
+JSON 하나로만 답하세요: {"source":"pos","items":[{"name":"...","qty":0,"sure":true}],"pages":[],"count":null,"total":null,"category":[]}`;
+      const v = await sample.json(prompt, { images: b.map(p => p.blob), modelTier: 'default' });
+      if (v?.source === 'pos') pos = true; else receipt = true;
+      for (const x of (Array.isArray(v?.items) ? v.items : [])) {
+        const n = String(x?.name || '').replace(/^K\)\s*/i, '').trim().slice(0, 40);
+        if (n) rows.push({ n, s: Math.max(0, parseInt(x?.qty, 10) || 0), sure: x?.sure !== false });
+      }
+      for (const p of (Array.isArray(v?.pages) ? v.pages : [])) {
+        const m = String(p).match(/(\d+)\s*\/\s*(\d+)/);
+        if (m) { pages.add(+m[1]); pageTotal = Math.max(pageTotal, +m[2]); }
+      }
+      if (+v?.count) count = +v.count;
+      if (+v?.total) total = +v.total;
+      if (!cats.length && Array.isArray(v?.category)) cats.push(...v.category.map(c => String(c || '').slice(0, 20)).filter(Boolean));
+    }
+  } catch (e) {
+    tMsg(e?.code === 'rate_limited' ? '잠시 사용량이 많아요. 사진은 그대로 있으니 조금 뒤 다시 눌러 주세요.' : '읽는 중 문제가 생겼어요. 사진은 그대로 있으니 다시 눌러 주세요.');
+    $('tRead').disabled = false; return;
+  }
+  $('tRead').disabled = false;
+  if (!rows.length) { tMsg('재고 목록을 읽지 못했어요. 글자가 잘 보이게 다시 찍어 주세요.'); return; }
+  /* the same row on two photos (pages overlap): keep it once; note when the two readings disagree */
+  const byKey = new Map(), clash = [];
+  for (const r of rows) {
+    const k = norm(r.n), o = byKey.get(k);
+    if (!o) byKey.set(k, r);
+    else if (o.s !== r.s) { clash.push(`${o.n}(${o.s}/${r.s})`); o.sure = false; }
+  }
+  const items = [...byKey.values()].map(r => ({ n: r.n, s: r.s, l: null, c: null }));
+  const unsure = [...byKey.values()].filter(r => !r.sure).map(r => r.n);
+  const id = 't' + Date.now().toString(36);
+  const label = $('tLabel').value.trim() || shortCat(cats) || `분류 ${Object.keys(tSess).length + 1}`;
+  tSess[id] = { label, at: Date.now(), items, count, total };
+  pushUndo('tob', `재고 "${label}" 읽기`, { id, data: null });
+  tCurId = id; st.tob = id; keep();
+  tPhotos.forEach(p => URL.revokeObjectURL(p.url)); tPhotos = []; $('tLabel').value = '';
+  const sum = items.reduce((a, i) => a + i.s, 0), src = pos && !receipt ? '포스기 화면' : receipt && !pos ? '영수증' : '재고 사진';
+  const checks = [`${items.length}개 상품`];
+  if (count) checks.push(count === items.length ? `건수 ${count}건 ✓` : `건수: ${src} ${count}건, 읽은 것 ${items.length}건`);
+  if (total) checks.push(total === sum ? `합계 ${sum}갑 ✓` : `합계: ${src} ${total}갑, 읽은 것 ${sum}갑`);
+  const missing = pageTotal ? Array.from({ length: pageTotal }, (_, i) => i + 1).filter(p => !pages.has(p)) : [];
+  const warn = [];
+  if (missing.length) warn.push(`${missing.slice(0, 8).join(', ')}페이지가 사진에 없는 것 같아요. 빠진 페이지는 점검표에 없어요.`);
+  if (clash.length) warn.push(`두 사진에서 숫자가 다르게 읽힌 상품: ${clash.slice(0, 5).join(', ')}. 앞의 숫자로 넣었어요.`);
+  if (unsure.length) warn.push(`잘 안 보인 상품: ${unsure.slice(0, 5).join(', ')}${unsure.length > 5 ? ` 외 ${unsure.length - 5}개` : ''}.`);
+  const off = (count && count !== items.length) || (total && total !== sum);
+  tMsg(`${src}을 읽었어요. ${checks.join(' · ')}${off ? ' → 다르게 읽힌 줄이 있어요. 점검표의 전산 숫자를 비교해 고쳐 주세요.' : ''}${warn.length ? ' ' + warn.join(' ') : ''}`);
+  tSave(id); tRender();
+}
+$('tRead').onclick = readReceipt;
+
+/* ---------- name rules: what a pack or carton label says -> the POS product name ---------- */
+let rules = {};
+const scopeKo = { all: '매대·보루', shelf: '매대만', carton: '보루만' };
+const rulesFor = kind => Object.values(rules).filter(r => r.scope === 'all' || r.scope === kind);
+/* find the sheet row for what AI reported: exact name, then the name rules, then a unique partial match */
+function matchItem(items, name, seen, kind) {
+  const idx = c => { const k = norm(c); return k ? items.findIndex(i => norm(i.n) === k) : -1; };
+  let i = idx(name); if (i >= 0) return i;
+  const cands = [seen, name].filter(Boolean);
+  for (const r of rulesFor(kind)) {
+    const f = norm(r.from), t = norm(r.to); if (!f) continue;
+    for (const c of cands) {
+      const nc = norm(c); if (!nc.includes(f)) continue;
+      i = idx(r.to); if (i >= 0) return i;
+      const swapped = nc.replace(f, t);
+      i = items.findIndex(x => norm(x.n) === swapped); if (i >= 0) return i;
+      const part = items.map((x, j) => norm(x.n).includes(swapped) || swapped.includes(norm(x.n)) ? j : -1).filter(j => j >= 0);
+      if (part.length === 1) return part[0];
+    }
+  }
+  i = idx(seen); if (i >= 0) return i;
+  return -1;
+}
+function drawRules() {
+  const list = Object.entries(rules).sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
+  $('rulesN').textContent = list.length ? `${list.length}개` : '';
+  $('rulesList').innerHTML = list.length ? list.map(([id, r]) => `<li><div>${esc(r.from)} → <b>${esc(r.to)}</b><small>${scopeKo[r.scope] || ''}</small></div><button data-rdel="${esc(id)}" aria-label="${esc(r.from)} 규칙 지우기">지우기</button></li>`).join('')
+    : '<li class="empty">아직 규칙이 없어요. <button id="rStarter" class="ok">자주 쓰는 규칙 2개 넣기</button><small>메비우스 스카이블루 → 스카이블루소프트(팩), 수퍼슬림 → SS (보루만)</small></li>';
+}
+async function putRule(id, r) {
+  if (r) rules[id] = r; else delete rules[id];
+  drawRules();
+  try {
+    if (db) { const ref = db.doc(`data/users/${uid}/lists/alias/${id}`); if (r) await ref.set(r); else await ref.delete(); }
+    else localStorage.setItem('fx-alias', JSON.stringify(rules));
+  } catch { tMsg('규칙을 저장하지 못했어요. 다시 해 주세요.'); }
+}
+function addRule(from, to, scope) {
+  from = from.trim().slice(0, 40); to = to.trim().slice(0, 40);
+  if (!from || !to) return false;
+  const same = Object.entries(rules).find(([, r]) => norm(r.from) === norm(from) && r.scope === scope);
+  putRule(same ? same[0] : 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), { from, to, scope, at: Date.now() });
+  return true;
+}
+$('rAdd').onclick = () => {
+  if (!addRule($('rFrom').value, $('rTo').value, $('rScope').value)) { toast('두 이름을 모두 적어 주세요'); return; }
+  toast('규칙을 넣었어요'); $('rFrom').value = ''; $('rTo').value = ''; $('rFrom').focus();
+};
+$('rulesList').onclick = e => {
+  if (e.target.id === 'rStarter') {
+    addRule('메비우스 스카이블루', '스카이블루소프트(팩)', 'all');
+    setTimeout(() => addRule('수퍼슬림', 'SS', 'carton'), 5);
+    toast('규칙 2개를 넣었어요'); return;
+  }
+  const id = e.target.dataset.rdel; if (id) { putRule(id, null); toast('규칙을 지웠어요'); } };
+function rulesBoot() {
+  if (!db) { try { rules = JSON.parse(localStorage.getItem('fx-alias') || '{}'); } catch { rules = {}; } drawRules(); return; }
+  db.collection(`data/users/${uid}/lists/alias`).onSnapshot(snap => {
+    rules = {}; for (const d of snap.docs) rules[d.id] = { ...d.data() };
+    drawRules();
+  }, () => {});
+}
+
+/* products that differ only by strength (mg) or thickness share a base name, e.g. 에쎄체인지1mg / 에쎄체인지4mg */
+const VARIANT = /\d+(\.\d+)?mg|\d+(\.\d+)?|수퍼슬림|슈퍼슬림|슬림|ss|레귤러|\(팩\)|\(보루\)/g;
+const baseName = n => norm(n).replace(VARIANT, '');
+/* how badly a count fits a product's POS stock (0 = fits). stock = loose + cartons x 10,
+   so with only the loose count known, stock minus loose should be a whole number of cartons */
+function fitScore(it, k, n) {
+  const l = k === 'l' ? n : it.l, c = k === 'c' ? n : it.c;
+  if (l != null && c != null) return Math.abs(l + c * PACKS - it.s);
+  if (k === 'l') { if (n > it.s) return 100 + n - it.s; const d = (it.s - n) % PACKS; return Math.min(d, PACKS - d); }
+  return n * PACKS > it.s ? 100 + n * PACKS - it.s : 0;
+}
+function siblings(items, i) {
+  const b = baseName(items[i].n);
+  return b.length < 2 ? [i] : items.map((x, j) => baseName(x.n) === b ? j : -1).filter(j => j >= 0);
+}
+
+/* a shelf slot holds at most this many packs (thick packs; most thin ones follow it too) */
+const SLOT_MAX = 12;
+
+async function countPhoto(kind, blobs) {
+  const s = cur(); if (!s) return;
+  if (!sample) { tMsg('API 키가 없어(⚙ 설정) 사진으로 셀 수 없어요. 점검표에서 직접 세어 주세요.'); return; }
+  tMsg(`AI가 ${kind === 'shelf' ? '매대의 낱개' : '보루'}를 세는 중이에요… (20~40초)`);
+  const names = s.items.map(i => i.n).join('\n');
+  const what = kind === 'shelf'
+    ? `담배 매대(진열대) 사진입니다. 칸마다 같은 담배 갑이 앞에서 뒤로 비스듬히 겹쳐 쌓여 있어요. 칸마다 어떤 상품인지 알아보고, 그 칸에 있는 갑의 개수를 세세요. 겹친 갑의 윗면 가장자리를 하나씩 세고, 맨 앞에서 정면이 보이는 갑도 한 개로 세세요. 칸 아래 가격표 이름도 참고하세요.
+매대 한 칸에는 최대 11~12갑이 들어가요(두꺼운 담배 기준이고, 얇은 담배도 대부분 같아요. 잘 팔리는 얇은 담배만 더 많을 수 있어요). 한 칸을 13갑 이상으로 셌다면 옆 칸까지 같이 셌거나 잘못 센 것이니 다시 세세요.
+한 칸은 한 상품으로 한 번만 적으세요. 같은 칸을 용량이나 두께가 다른 두 상품으로 나눠 적거나 두 번 적으면 안 돼요. slot에는 칸 위치를 적으세요(예: "2줄 3번째").
+2층 매대: 전자담배 스틱(릴용 믹스, 테리아 등)은 한 칸이 위층과 아래층 두 층으로 되어 있고, 층마다 다른 상품이에요. 칸 아래 가격표가 두 줄이면 윗줄이 위층, 아랫줄이 아래층 상품이에요. 층마다 따로 적고, slot에 층을 넣으세요(예: "왼쪽 칸 위층", "왼쪽 칸 아래층"). tier는 "위층" 또는 "아래층"으로 적으세요.
+- 정면이나 위에서 찍어서 아래층이 위층에 가려 다 안 보이면, 보이는 만큼만 세고 sure를 false로 하고 hidden을 true로 하세요.
+- 서랍을 빼서 옆에서 찍은 사진이면 갑이 세로로 서 있어요. 위층 줄과 아래층 줄을 나눠서, 줄마다 갑 옆면(KT&G, HYBRID 같은 표기가 있는 면)을 하나씩 세세요. 상품은 갑 위쪽 끝의 색과 글자(ICE MOA, MIX, ICE Double 등)로 알아보세요.`
+    : `담배 보루(10갑이 든 가로로 긴 상자) 보관함 사진입니다. 상자 옆면의 이름표로 상품을 알아보고, 상품별로 보루 상자가 몇 개인지 세세요. 같은 상품이 여러 곳에 흩어져 있으면 모두 더하세요. 같은 상자를 두 상품으로 나눠 적지 마세요. slot에는 상자가 있는 위치를 적으세요.`;
+  const prompt = `${what}
+상품 이름은 아래 재고 목록에서 같은 상품을 골라 name에 목록 글자 그대로 적으세요. 포장 이름과 목록 이름은 조금 다를 수 있어요(예: "에쎄 체인지 1" = "에쎄체인지1mg", "이오니아 핑크" = "레종 이오니아 아일랜드"처럼 색이나 줄임말). 목록에서 찾을 수 없으면 name은 null로 두고 seen에 보이는 이름을 적으세요.
+재고 목록에는 이름이 같고 용량(1mg, 0.5mg, 4.5mg 등)이나 두께(수퍼슬림·슬림·레귤러, 전산에서는 수퍼슬림을 SS로 줄여 쓰기도 해요)만 다른 상품이 있어요. 이런 상품은 맥락으로 구분하세요: 갑이나 상자에 인쇄된 mg 숫자와 표기, 갑의 폭과 길이(수퍼슬림은 훨씬 가늘고 길어요), 색과 디자인의 차이, 칸 아래 가격표 이름, 옆 칸에 놓인 같은 계열 상품과의 차이. 같은 계열이 나란히 있으면 서로 비교해서 판단하세요.
+같은 계열로 보이는 칸이 둘 이상이면 칸 아래 가격표 이름을 먼저 보세요. 가격표 이름이 같으면 한 상품이 두 칸(또는 두 층)에 나뉘어 있는 거예요(전자담배 스틱에 많아요). 이때는 칸마다 같은 name으로 따로 적으세요. 가격표 이름이 다르거나 안 보이면 대부분 용량이나 두께가 다른 상품이에요(예: 아이스 트위스트). 목록에 그 계열 상품이 여러 개 있으면 두 칸을 같은 이름으로 적지 말고, 칸마다 갑을 서로 비교해 다른 상품으로 나눠 적으세요. tag에는 그 칸 아래 가격표에 적힌 이름을 그대로 적으세요(안 보이면 빈 칸).
+clue에는 그 용량·두께로 본 근거를 짧게 적으세요(예: "갑 아래 '1' 표기", "파란 띠", "가는 갑"). 근거가 없으면 빈 칸으로 두세요.
+용량이나 두께를 확실히 가릴 수 없으면 가장 그럴듯한 상품을 name에 적고 sure를 false로 하고, 후보가 될 수 있는 목록 이름을 options에 모두 적으세요.
+가려지거나 흐려서 개수가 확실하지 않을 때도 sure를 false로 하세요. 사진에 없는 상품은 적지 마세요.
+${rulesFor(kind).length ? `이름 규칙(꼭 따르세요. 사진에서 왼쪽 이름이 보이면 오른쪽 이름이 들어간 목록 상품입니다):
+${rulesFor(kind).map(r => `- "${r.from}" → "${r.to}"`).join('\n')}
+` : ''}재고 목록:
+${names}
+JSON 하나로만 답하세요: {"counts":[{"name":"목록 이름 또는 null","seen":"사진에 보이는 이름","slot":"칸 위치","tag":"가격표 이름","tier":"","hidden":false,"clue":"용량·두께 근거","count":0,"sure":true,"options":[]}]}`;
+  try {
+    const v = await sample.json(prompt, { images: blobs, modelTier: 'default' });
+    const rows = (Array.isArray(v?.counts) ? v.counts : []).map(x => {
+      const hit = matchItem(s.items, x?.name, x?.seen, kind);
+      /* other strengths or thicknesses of the same product, plus any candidates AI named */
+      const opts = hit >= 0 ? siblings(s.items, hit) : [];
+      for (const o of (Array.isArray(x?.options) ? x.options : [])) { const j = matchItem(s.items, o, null, kind); if (j >= 0 && !opts.includes(j)) opts.push(j); }
+      return { i: hit, opts, seen: String(x?.seen || x?.name || '').slice(0, 40), slot: norm(x?.slot), slotText: String(x?.slot || '').slice(0, 20), tag: norm(x?.tag), clue: String(x?.clue || '').slice(0, 40), tier: /층/.test(String(x?.tier || '')), hidden: x?.hidden === true, n: Math.max(0, parseInt(x?.count, 10) || 0), sure: x?.sure !== false, notes: [] };
+    }).filter(r => r.seen || r.i >= 0);
+    if (!rows.length) { tMsg('사진에서 상품을 찾지 못했어요. 이름표나 갑이 잘 보이게 다시 찍어 주세요.'); return; }
+    /* one slot reported twice as two strengths of the same product (same slot, or same name and count):
+       keep a single row and let the review pick the strength */
+    const dedup = [], sameBase = (a, b) => a >= 0 && b >= 0 && baseName(s.items[a].n) === baseName(s.items[b].n);
+    let dups = 0;
+    for (const r of rows) {
+      /* two different slot positions are two slots, even when the name and count match (two full slots of 11) */
+      const d = dedup.find(x => x.i !== r.i && sameBase(x.i, r.i)
+        && (x.slot && r.slot ? x.slot === r.slot : norm(x.seen) && norm(x.seen) === norm(r.seen) && x.n === r.n));
+      if (d) { for (const o of [r.i, ...r.opts]) if (!d.opts.includes(o)) d.opts.push(o); d.sure = false; d.notes.push('같은 칸이 다른 용량으로 한 번 더 세어져서 하나로 합쳤어요.'); dups++; continue; }
+      dedup.push(r);
+    }
+    /* the same product found in two places in one photo: add the two.
+       But when the sheet has other strengths of it, two slots are most likely two strengths:
+       keep them apart, and the review gives the second slot another strength. */
+    const merged = [];
+    for (const r of dedup) {
+      /* same price tag under both slots: one product kept in two slots, so the two are added */
+      const prev = r.i >= 0 && merged.find(x => x.i === r.i), sameTag = prev && r.tag && prev.tag === r.tag;
+      const split = kind === 'shelf' && r.i >= 0 && r.opts.length > 1 && !sameTag;
+      const m = r.i >= 0 && !split && prev;
+      if (m) { m.notes.push(`두 칸을 더했어요 (${m.slotText || '한 칸'} ${m.n}${kind === 'shelf' ? '갑' : '보루'} + ${r.slotText || '다른 칸'} ${r.n}${kind === 'shelf' ? '갑' : '보루'}).`); m.slotText = [m.slotText, r.slotText].filter(Boolean).join(' + ').slice(0, 40); }
+      if (split && merged.some(x => x.i === r.i)) { r.sure = false; r.notes.push(`"${s.items[r.i].n}"(으)로 읽힌 칸이 둘이에요. 이름이 같은 다른 용량이 있어서 따로 나눴어요.`); }
+      if (m) { m.n += r.n; m.sure = m.sure && r.sure; m.two = true; for (const o of r.opts) if (!m.opts.includes(o)) m.opts.push(o); } else merged.push(r);
+    }
+    showReview(kind, merged, dups);
+  } catch (e) {
+    if (e?.code === 'rate_limited') tMsg('잠시 사용량이 많아요. 조금 뒤 다시 찍어 주세요.');
+    else tMsg('세는 중 문제가 생겼어요. 다시 찍어 주세요.');
+  }
+}
+
+function showReview(kind, rows, dups = 0) {
+  const s = cur(), k = kind === 'shelf' ? 'l' : 'c', unit = kind === 'shelf' ? '갑' : '보루';
+  const o = (i, sel) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${esc(s.items[i].n)}</option>`;
+  /* unmatched: AI's candidates first, then the whole sheet */
+  const opts = (sel, first = []) => `<option value="-1">목록에서 고르기…</option>`
+    + (first.length ? `<optgroup label="후보">${first.map(i => o(i, sel)).join('')}</optgroup><optgroup label="전체">` : '')
+    + s.items.map((_, i) => o(i, sel)).join('') + (first.length ? '</optgroup>' : '');
+  const variants = r => r.i >= 0 && r.opts.length > 1;
+  /* products already claimed by a row without a choice; a strength row never takes one of these */
+  const taken = new Set(rows.filter(r => r.i >= 0 && !variants(r)).map(r => r.i));
+  /* rows of one product line (same strengths to choose from) are decided together, so two slots of
+     one line get two different strengths: the split that best fits the POS stock wins, and AI's
+     reading only breaks ties (or decides on its own when it was sure and nothing conflicts) */
+  const groups = new Map();
+  for (const r of rows) if (variants(r)) { const key = [...r.opts].sort((a, b) => a - b).join(','); (groups.get(key) || groups.set(key, []).get(key)).push(r); }
+  for (const g of groups.values()) {
+    const free = [...new Set(g.flatMap(r => r.opts))].filter(i => !taken.has(i));
+    const clash = g.some((r, j) => g.findIndex(x => x.i === r.i) !== j);
+    const cost = (r, i) => i < 0 ? 1000 : fitScore(s.items[i], k, r.n) + (i === r.i ? 0 : r.sure && !clash ? 50 : r.sure ? 0.5 : 0.1);
+    let best = null;
+    (function go(j, used, acc, picks) {
+      if (best && acc >= best.acc) return;
+      if (j === g.length) { best = { acc, picks: [...picks] }; return; }
+      for (const i of [...free.filter(i => !used.has(i)), -2]) {
+        if (i >= 0) used.add(i);
+        picks.push(i); go(j + 1, used, acc + cost(g[j], i), picks); picks.pop();
+        if (i >= 0) used.delete(i);
+      }
+    })(0, new Set(), 0, []);
+    g.forEach((r, j) => {
+      r.pick = best.picks[j];
+      if (r.pick === -2) r.notes.push('이 용량들은 이미 다른 줄에서 세었어요. 중복으로 보고 뺐어요.');
+      else if (r.pick !== r.i) r.notes.push(clash ? `같은 이름으로 읽힌 칸이 여럿이라, 전산 재고에 맞게 "${s.items[r.pick].n}"(으)로 나눴어요. 맞는지 확인해 주세요.`
+        : taken.has(r.i) ? `"${s.items[r.i].n}"은(는) 다른 줄에서 이미 세어서 "${s.items[r.pick].n}"(으)로 골랐어요.`
+        : `전산 재고와 비교해 "${s.items[r.pick].n}"(으)로 골랐어요. 맞는지 확인해 주세요.`);
+      else if (!clash) {
+        const alt = free.filter(i => i !== r.i).map(i => ({ i, v: fitScore(s.items[i], k, r.n) })).sort((a, b) => a.v - b.v)[0];
+        if (alt && alt.v < fitScore(s.items[r.i], k, r.n)) r.notes.push(`AI는 "${s.items[r.i].n}"(으)로 봤지만, 전산 재고로는 "${s.items[alt.i].n}"이(가) 더 맞아 보여요.`);
+      }
+    });
+  }
+  for (const r of rows) {
+    if (!variants(r)) continue;
+    /* an earlier shelf photo already put this same slot (same name, count and position) on another strength */
+    if (kind === 'shelf' && r.pick >= 0) {
+      const prev = siblings(s.items, r.pick).find(j => {
+        const it = s.items[j];
+        return j !== r.pick && it.ls && norm(it.ls) === norm(r.seen) && it.l === r.n && (!it.lslot || !r.slot || it.lslot === r.slot)
+          && !rows.some(x => x !== r && x.pick === j);
+      });
+      if (prev != null) { r.pick = -2; r.notes.push(`앞 사진에서 같은 칸(사진 속 이름 "${r.seen}", ${r.n}갑)을 "${s.items[prev].n}"(으)로 이미 넣었어요. 중복으로 보고 뺐어요. 다른 칸이면 상품을 골라 주세요.`); }
+    }
+    if (r.pick >= 0) taken.add(r.pick);
+  }
+  /* more than a slot holds: two slots counted together, or a miscount */
+  /* a lower tier hidden under the upper one: the count is only what could be seen */
+  for (const r of rows) if (r.hidden) { r.sure = false; r.notes.push('아래층이 가려서 보이는 만큼만 셌어요. 서랍을 빼서 옆에서 찍거나 직접 세어 주세요.'); }
+  /* two-tier stick slots hold a different number per tier, so the one-slot limit does not apply */
+  for (const r of rows) if (kind === 'shelf' && !r.tier && !r.two && r.n > SLOT_MAX) {
+    r.sure = false;
+    r.notes.push(r.two ? `두 칸을 합쳐 ${r.n}갑이에요.` : `한 칸 최대 ${SLOT_MAX}갑인데 ${r.n}갑이에요. 잘 나가는 얇은 담배가 아니라면 옆 칸까지 센 건 아닌지 확인해 주세요.`);
+  }
+  const vo = (i, r) => `<option value="${i}" ${i === r.pick ? 'selected' : ''}>${esc(s.items[i].n)} · 전산 ${s.items[i].s}갑</option>`;
+  const box = $('tReview');
+  box.hidden = false;
+  box.innerHTML = `<h3>${kind === 'shelf' ? '매대 낱개' : '보루'} ${rows.length}개 상품을 셌어요</h3>
+    <p>사진과 비교해 숫자를 확인하고 "적용"을 눌러 주세요. 노란 줄은 확인이 필요한 거예요.${rows.some(r => r.i < 0) ? ' 이름을 못 맞춘 상품은 목록에서 골라 주세요.' : ''}${dups ? ` 같은 칸이 다른 용량으로 두 번 세어진 ${dups}건은 하나로 합쳤어요.` : ''} 지금 세는 분류가 아닌 담배가 같이 찍혔으면 ×로 빼 주세요.</p>
+    ${rows.some(r => r.i < 0) ? `<button class="rxall" id="rvOut">점검표에 없는 상품 ${rows.filter(r => r.i < 0).length}개 모두 빼기</button>` : ''}
+    <ul>${rows.map((r, j) => `<li class="${r.sure && r.pick !== -2 ? '' : 'unsure'}">
+      <div>${variants(r) ? `<select data-rv="${j}" aria-label="용량·두께 고르기">${r.opts.map(i => vo(i, r)).join('')}<option value="-2" ${r.pick === -2 ? 'selected' : ''}>넣지 않기 (중복)</option></select><small class="var">${r.notes.length ? r.notes.map(esc).join(' ') : '이름이 같은 다른 용량·두께가 있어요. 맞는지 확인해 주세요.'}</small>`
+        : r.i >= 0 ? `<b>${esc(s.items[r.i].n)}</b>${r.notes.length ? `<small class="var">${r.notes.map(esc).join(' ')}</small>` : ''}` : `<select data-rv="${j}">${opts(-1, r.opts)}</select>${r.seen ? `<label class="learn"><input type="checkbox" data-learn="${j}" checked>다음부터 "${esc(r.seen)}"은(는) 고른 상품으로 맞추기</label>` : ''}${r.notes.length ? `<small class="var">${r.notes.map(esc).join(' ')}</small>` : ''}`}
+      <small>${r.slotText ? '위치: ' + esc(r.slotText) + ' · ' : ''}${r.clue ? '근거: ' + esc(r.clue) + ' · ' : ''}${r.i >= 0 && r.seen && norm(r.seen) !== norm(s.items[r.i].n) ? '사진 속 이름: ' + esc(r.seen) + ' · ' : ''}${r.i < 0 ? '사진 속 이름: ' + esc(r.seen) + ' · ' : ''}${r.i >= 0 && s.items[r.i][k] != null ? '지금 값 ' + s.items[r.i][k] + unit + ' · ' : ''}${r.sure ? '' : '확실하지 않음'}</small>${(() => {
+        /* this product was already counted from another photo: add (a second slot) or replace (the same slot again) */
+        const ti = r.pick >= 0 ? r.pick : r.i, it = ti >= 0 ? s.items[ti] : null;
+        if (!it || it[k] == null) return '';
+        const other = it[k + 'slot'] && r.slot && it[k + 'slot'] !== r.slot;
+        return `<label class="learn addto"><input type="checkbox" data-add="${j}" ${other ? 'checked' : ''}>이미 센 ${it[k]}${unit}에 더하기 (다른 칸이면 체크, 같은 칸을 다시 찍었으면 해제)</label>`;
+      })()}</div>
+      <input type="number" inputmode="numeric" min="0" value="${r.n}" data-rn="${j}" aria-label="${unit} 수">
+      <button type="button" class="rx" data-rx="${j}" aria-label="이 줄 빼기">×</button></li>`).join('')}</ul>
+    <div class="row"><button class="ok" id="rvOk">적용</button><button id="rvNo">취소</button></div>`;
+  tMsg('');
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('rvNo').onclick = () => { box.hidden = true; };
+  /* drop a row that belongs to another category (or put it back) */
+  const setGone = (j, gone) => {
+    rows[j].skip = gone;
+    const b = box.querySelector(`[data-rx="${j}"]`), li = b.closest('li');
+    li.classList.toggle('gone', gone);
+    b.textContent = gone ? '↶' : '×'; b.setAttribute('aria-label', gone ? '이 줄 다시 넣기' : '이 줄 빼기');
+  };
+  box.querySelector('ul').onclick = e => { const b = e.target.closest('[data-rx]'); if (b) setGone(+b.dataset.rx, !rows[+b.dataset.rx].skip); };
+  if ($('rvOut')) $('rvOut').onclick = () => { rows.forEach((r, j) => { if (r.i < 0) setGone(j, true); }); };
+  $('rvOk').onclick = () => {
+    const target = rows.map((r, j) => { if (r.skip) return -1; const pick = box.querySelector(`[data-rv="${j}"]`); return pick ? +pick.value : r.i; });
+    /* two rows on one product would overwrite each other: ask to fix first */
+    const twice = target.find((i, j) => i >= 0 && target.indexOf(i) !== j);
+    if (twice != null) { tMsg(`"${s.items[twice].n}"이(가) 두 줄에 골라져 있어요. 한 줄을 다른 용량이나 "넣지 않기"로 바꿔 주세요.`); return; }
+    tUndo(`${kind === 'shelf' ? '매대 낱개' : '보루'} 사진 적용`);
+    let n = 0, learned = 0;
+    rows.forEach((r, j) => {
+      const i = target[j];
+      if (i < 0) return;
+      if (r.i < 0 && r.seen && box.querySelector(`[data-learn="${j}"]`)?.checked) { addRule(r.seen, s.items[i].n, kind); learned++; }
+      const val = parseInt(box.querySelector(`[data-rn="${j}"]`).value, 10);
+      if (isNaN(val)) return;
+      const add = box.querySelector(`[data-add="${j}"]`)?.checked && s.items[i][k] != null;
+      s.items[i][k] = Math.max(0, val) + (add ? s.items[i][k] : 0);
+      s.items[i][k + 'slot'] = r.slot || '';
+      if (k === 'l') s.items[i].ls = r.seen || '';
+      n++;
+    });
+    box.hidden = true; tSave(tCurId); tRender();
+    tMsg(`${n}개 상품에 ${kind === 'shelf' ? '낱개' : '보루'} 수를 넣었어요.${learned ? ` 이름 규칙 ${learned}개도 기억했어요.` : ''} ${kind === 'shelf' ? '보루가 없는 상품은 낱개만으로 맞는지 바로 봐요. 보루가 있는 상품은 보루 사진도 찍어 주세요.' : ''}`);
+  };
+}
+
+$('tZero').onclick = () => {
+  const s = cur(); if (!s) return;
+  tUndo('낱개 0으로 채우기');
+  let n = 0;
+  for (const it of s.items) if (half(it)) { it.l = 0; n++; }
+  tSave(tCurId); tRender(); tMsg(`${n}개 상품의 낱개를 0으로 채웠어요. 매대에 없고 보루로만 있는 상품이에요.`);
+};
+$('tCopy').onclick = async () => {
+  const ids = Object.keys(tSess).sort((a, b) => (tSess[a].at || 0) - (tSess[b].at || 0));
+  const blocks = ids.map(id => tSess[id].items.filter(i => actual(i) != null && diffOf(i) !== 0)
+    .map(i => `${i.n} ${i.s} → ${actual(i)} (${diffOf(i) > 0 ? '+' : ''}${diffOf(i)})`).join('\n')).filter(Boolean);
+  const todo = ids.reduce((a, id) => a + tSess[id].items.filter(i => actual(i) == null).length, 0);
+  const txt = `${today2()}\n` + (blocks.length ? blocks.join('\n\n') : '재고 모두 맞음');
+  try { await navigator.clipboard.writeText(txt); toast(todo ? `복사했어요. 아직 안 센 상품이 ${todo}개 있어요` : '복사했어요. 사장님께 붙여 넣어 보내세요'); } catch { toast('복사하지 못했어요'); }
+};
+$('tDel').onclick = async () => {
+  const s = cur(); if (!s) return;
+  if (Date.now() - tDelArm > 4000) { tDelArm = Date.now(); $('tDel').textContent = '한 번 더 누르면 지워요'; return; }
+  tUndo(`분류 "${s.label}" 지우기`);
+  const id = tCurId; delete tSess[id]; tCurId = null; tDelArm = 0; $('tDel').textContent = '이 분류 지우기';
+  try {
+    if (db) await db.doc(`data/users/${uid}/lists/tobacco/${id}`).delete();
+    else localStorage.setItem('fx-tob', JSON.stringify(tSess));
+  } catch {}
+  toast(`"${s.label}"을(를) 지웠어요`); tRender();
+};
+
+function tobBoot() {
+  if (tReady) return; tReady = true;
+  rulesBoot();
+  if (!db) { try { tSess = JSON.parse(localStorage.getItem('fx-tob') || '{}'); } catch { tSess = {}; } tRender(); return; }
+  db.collection(`data/users/${uid}/lists/tobacco`).onSnapshot(snap => {
+    for (const d of snap.docs) if (!tDirty.has(d.id)) tSess[d.id] = JSON.parse(JSON.stringify(d.data()));
+    for (const id of Object.keys(tSess)) if (!tDirty.has(id) && !snap.docs.some(d => d.id === id)) delete tSess[id];
+    tRender();
+  }, () => tMsg('담배 점검표를 불러오지 못했어요.'));
+}
+
+showTab(st.tab);
+tRender();
+drawRules();
+setKind(st.kind);
+/* if the phone reloaded this page while the camera was open, say so instead of failing silently */
+try {
+  const t = +sessionStorage.getItem(ARMED);
+  if (t && Date.now() - t < 10 * 60e3) msg('카메라를 쓰는 동안 휴대폰이 이 페이지를 다시 열어서 사진이 사라졌어요. 다른 앱을 닫고 다시 찍거나, 카메라로 먼저 찍은 뒤 "앨범에서 고르기"로 올려 주세요.');
+  sessionStorage.removeItem(ARMED);
+} catch {}
+setInterval(render, 60000);
+boot();
 }
 </script>
 </body>

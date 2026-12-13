@@ -1,0 +1,101 @@
+<script>
+/* GitHub Pages build: photos are read with the Gemini API (the user's own key, kept in this browser only).
+   It stands in for the claude.ai page runtime: "sample" talks to Gemini; db and user are absent,
+   so the app keeps its records in this browser (localStorage). */
+(() => {
+  const API = 'https://generativelanguage.googleapis.com/v1beta';
+  const K = { key: 'gm-key', quick: 'gm-quick', main: 'gm-main' };
+  const get = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+  const FALLBACK = { quick: 'gemini-2.5-flash-lite', main: 'gemini-2.5-flash' };
+  const model = tier => (tier === 'quick' ? get(K.quick) || FALLBACK.quick : get(K.main) || FALLBACK.main).replace(/^models\//, '');
+
+  const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
+  const fail = (code, message) => Object.assign(new Error(message || code), { code });
+
+  async function ask(prompt, opts = {}) {
+    const key = get(K.key); if (!key) throw fail('not_granted', 'API 키가 없어요');
+    const parts = [{ text: prompt }];
+    for (const b of opts.images || []) parts.push({ inline_data: { mime_type: b.type || 'image/jpeg', data: await b64(b) } });
+    const res = await fetch(`${API}/models/${encodeURIComponent(model(opts.modelTier))}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0, ...(opts.json ? { responseMimeType: 'application/json' } : {}) } })
+    });
+    if (res.status === 429) throw fail('rate_limited');
+    if (!res.ok) { let m = ''; try { m = (await res.json())?.error?.message || ''; } catch {} throw fail(res.status === 400 || res.status === 403 ? 'bad_key' : 'error', m); }
+    const j = await res.json();
+    return (j?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+  }
+  const sample = async (input, opts) => ({ text: await ask(String(input), opts), truncated: false });
+  sample.json = async (prompt, opts = {}) => {
+    const t = (await ask(prompt, { ...opts, json: true })).trim().replace(/^```(?:json)?\s*/i, '').replace(/```$/, '').trim();
+    return JSON.parse(t);
+  };
+  sample.limits = async () => ({ images: true });
+
+  window.claude = { use: async name => name === 'sample' ? (get(K.key) ? sample : null) : null };
+
+  /* ---------- settings dialog ---------- */
+  async function listModels(key) {
+    const res = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } });
+    if (!res.ok) { let m = ''; try { m = (await res.json())?.error?.message || ''; } catch {} throw fail(res.status === 429 ? 'rate_limited' : 'bad_key', m); }
+    const j = await res.json();
+    return (j.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name) && !/tts|image|audio|live|embed|vision-only/i.test(m.name))
+      .map(m => ({ id: m.name.replace(/^models\//, ''), label: m.displayName || m.name }));
+  }
+  /* newest stable model of a family: higher version first, previews and experiments last */
+  const pick = (list, re, not) => list.filter(m => re.test(m.id) && !(not && not.test(m.id)))
+    .sort((a, b) => (/preview|exp/.test(a.id) - /preview|exp/.test(b.id)) || (parseFloat(b.id.match(/\d+(\.\d+)?/)?.[0] || 0) - parseFloat(a.id.match(/\d+(\.\d+)?/)?.[0] || 0)))[0]?.id;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const $ = id => document.getElementById(id), dlg = $('gmDlg');
+    const fill = (sel, list, cur) => {
+      sel.innerHTML = list.map(m => `<option value="${m.id}">${m.id}</option>`).join('');
+      if (cur && !list.some(m => m.id === cur)) sel.insertAdjacentHTML('afterbegin', `<option value="${cur}">${cur}</option>`);
+      sel.value = cur || sel.options[0]?.value || '';
+    };
+    const open = () => {
+      $('gmKey').value = get(K.key);
+      fill($('gmQuick'), [], get(K.quick) || FALLBACK.quick); fill($('gmMain'), [], get(K.main) || FALLBACK.main);
+      $('gmMsg').textContent = get(K.key) ? '' : 'API 키를 넣고 "확인하고 저장"을 누르면 사진 읽기를 쓸 수 있어요.';
+      dlg.showModal();
+      if (get(K.key)) refresh(get(K.key), true);
+    };
+    async function refresh(key, quiet) {
+      $('gmMsg').textContent = '모델 목록을 불러오는 중이에요…';
+      try {
+        const list = await listModels(key);
+        if (!list.length) throw fail('error', '쓸 수 있는 모델이 없어요');
+        fill($('gmQuick'), list, get(K.quick) || pick(list, /flash-lite/) || FALLBACK.quick);
+        fill($('gmMain'), list, get(K.main) || pick(list, /flash/, /lite/) || FALLBACK.main);
+        $('gmMsg').textContent = quiet ? '연결돼 있어요.' : '';
+        return true;
+      } catch (e) {
+        $('gmMsg').textContent = e.code === 'bad_key' ? 'API 키가 맞지 않아요. AI Studio에서 키를 다시 복사해 주세요.' : e.code === 'rate_limited' ? '잠시 사용량이 많아요. 조금 뒤 다시 눌러 주세요.' : '연결하지 못했어요. 인터넷 연결을 확인해 주세요.';
+        return false;
+      }
+    }
+    $('gear').onclick = open;
+    $('gmClose').onclick = () => dlg.close();
+    $('gmSave').onclick = async () => {
+      const key = $('gmKey').value.trim();
+      if (!key) { $('gmMsg').textContent = 'API 키를 넣어 주세요.'; return; }
+      const fresh = key !== get(K.key);
+      if (fresh && !(await refresh(key))) return;
+      try {
+        localStorage.setItem(K.key, key);
+        localStorage.setItem(K.quick, $('gmQuick').value); localStorage.setItem(K.main, $('gmMain').value);
+      } catch { $('gmMsg').textContent = '이 브라우저에 저장하지 못했어요.'; return; }
+      $('gmMsg').textContent = '저장했어요. 다시 여는 중…';
+      setTimeout(() => location.reload(), 400);
+    };
+    $('gmForget').onclick = () => {
+      try { [K.key, K.quick, K.main].forEach(k => localStorage.removeItem(k)); } catch {}
+      $('gmMsg').textContent = '키를 지웠어요. 다시 여는 중…';
+      setTimeout(() => location.reload(), 400);
+    };
+    if (!get(K.key)) setTimeout(open, 300);
+  });
+})();
+</script>
