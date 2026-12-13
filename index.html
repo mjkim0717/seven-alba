@@ -635,9 +635,9 @@ function readExpiry(raw, order) {
 
   const t = raw.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1').replace(/[,·]/g, '.').replace(/\s+/g, ' ');
   /* 2) three number groups */
-  let m = t.match(/(\d{1,4})\s?([.\-\/년 ])\s?(\d{1,2})\s?[.\-\/월 ]\s?(\d{1,4})\s?일?(?:\s+(\d{1,2})\s?[:시]\s?(\d{2})?)?/);
+  let m = t.match(/(\d{1,4})\s?([.\-\/년 ])\s?(\d{1,2})\s?[.\-\/월 ]\s?(\d{1,4})\s?일?/);
   if (m && !(m[1].length === 3 || m[4].length === 3)) {
-    const [a, b, c] = [m[1], m[3], m[4]], h = m[5] != null ? +m[5] : null, mi = m[6] != null ? +m[6] : 0;
+    const [a, b, c] = [m[1], m[3], m[4]], tm = readTime(t.slice(m.index + m[0].length)), h = tm ? tm.h : null, mi = tm ? tm.mi : 0;
     const korean = m[2] === '년' || /월/.test(m[0]);
     const cand = {};
     if (c.length <= 2) cand.YMD = [yy(a), +b, +c];
@@ -661,9 +661,22 @@ function readExpiry(raw, order) {
   m = t.match(/(?<!\d)(\d{1,2})\s?[.\-\/]\s?20(\d{2})(?!\d)/);
   if (m) { const y = 2000 + +m[2], mo = +m[1]; if (mo >= 1 && mo <= 12) { const o = out(y, mo, new Date(y, mo, 0).getDate(), null); if (o) return { ...o, order: 'MY' }; } }
   /* 4) month.day with a time (fresh food without a year) */
-  m = t.match(/(\d{1,2})\s?[.\/월]\s?(\d{1,2})\s?일?(?:\s*(\d{1,2})\s?[:시]\s?(\d{2})?)?/);
-  if (m) { let y = Y; if (+m[1] < now.getMonth() + 1 - 5) y++; const o = out(y, +m[1], +m[2], m[3] != null ? +m[3] : null, m[4] != null ? +m[4] : 0); return o ? { ...o, order: 'MD' } : null; }
+  m = t.match(/(\d{1,2})\s?[.\/월]\s?(\d{1,2})\s?일?/);
+  if (m) { let y = Y; if (+m[1] < now.getMonth() + 1 - 5) y++; const tm = readTime(t.slice(m.index + m[0].length)); const o = out(y, +m[1], +m[2], tm ? tm.h : null, tm ? tm.mi : 0); return o ? { ...o, order: 'MD' } : null; }
   return null;
+}
+/* the time printed after the date on fresh food: "13:00", "13시", "13시 30분", "오후 1시", "1:00 PM", ". 13:00까지", "T13:00", "1300" */
+function readTime(rest) {
+  const r = String(rest || '');
+  let m = r.match(/(오전|오후|AM|PM)?\s*(\d{1,2})\s*(?::|시|h)\s*(\d{1,2})?\s*분?\s*(AM|PM)?/i);
+  let h, mi, ap;
+  if (m) { h = +m[2]; mi = m[3] != null ? +m[3] : 0; ap = (m[1] || m[4] || '').toUpperCase(); }
+  else if ((m = r.match(/^[^\d]{0,6}([01]\d|2[0-4])([0-5]\d)(?!\d)/))) { h = +m[1]; mi = +m[2]; ap = ''; }
+  else return null;
+  if (/오후|PM/.test(ap) && h < 12) h += 12;
+  if (/오전|AM/.test(ap) && h === 12) h = 0;
+  if (h > 47 || mi > 59) return null;
+  return { h, mi };
 }
 function out(y, mo, d, h, mi) {
     if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
@@ -711,11 +724,13 @@ async function readPhotos() {
 - name: 가격표나 포장에 적힌 상품명. 행사 문구(1+1, 2+1 등)는 빼세요. 모르면 null.
 - price: 가격표의 판매가 숫자만. 단위가격(100g당 등)은 아닙니다. 모르면 null.
 - expiry: 소비기한·유통기한·EXP·BB·Best before·MHD·DLC 등 기한 자리에 인쇄된 숫자와 글자를 보이는 그대로 옮겨 적으세요. 예: "2026.12.09 21:00", "26.12.09", "03/04/2027", "09 DEC 2026". 날짜를 계산하거나 고치거나 순서·형식을 바꾸지 마세요. 제조일자(MFG, PROD 등)는 적지 마세요. 숫자 한 자리라도 확실하지 않으면 null.
+  도시락·김밥·샌드위치·햄버거 같은 신선식품은 소비기한 날짜 뒤에 시간이 함께 인쇄돼 있어요(예: "2026.12.14 13시", "26.12.14 13:00까지", "12.14 오후 1시"). 시간도 빠짐없이 그대로 옮겨 적으세요. 오전·오후, AM·PM 글자도 그대로 두세요. 라벨에 제조일시와 소비기한이 같이 있으면 소비기한 쪽 날짜와 시간만 적으세요.
+- time_seen: 소비기한 시간이 사진에 보이면 그 글자 그대로(예: "13:00", "13시", "오후 1시"). 없거나 확실하지 않으면 null.
 - order: 포장에 날짜 순서를 알려 주는 규칙이 인쇄돼 있으면(예: "DD/MM/YYYY", "EXP: DD.MM.YY", "MM/DD/YY", "일/월/년", "JJ/MM/AA", "TT.MM.JJJJ", "YYYY.MM.DD") 그 순서를 "DMY", "MDY", "YMD" 중 하나로 적으세요. 규칙이 인쇄돼 있지 않으면 반드시 null. 추측하지 마세요.
 - order_text: 인쇄된 규칙 글자 그대로. 없으면 null.
-JSON 객체 하나로만 답하세요: {"name":..., "price":..., "expiry":..., "order":..., "order_text":...}`;
+JSON 객체 하나로만 답하세요: {"name":..., "price":..., "expiry":..., "time_seen":..., "order":..., "order_text":...}`;
   try {
-    const v = await sample.json(prompt, { images: photos.map(p => p.blob), modelTier: 'quick' });
+    const v = await sample.json(prompt, { images: photos.map(p => p.blob), modelTier: st.kind === 'fresh' ? 'default' : 'quick' });
     const got = [];
     if (v?.name) { $('fName').value = String(v.name); got.push('상품명'); }
     if (v?.price != null && String(v.price).replace(/[^\d]/g, '')) { setPrice(String(v.price).replace(/[^\d]/g, '')); got.push('가격'); }
@@ -728,7 +743,9 @@ JSON 객체 하나로만 답하세요: {"name":..., "price":..., "expiry":..., "
     if (d?.choices) {
       askOrder(raw, d.choices, rule);
     } else if (d) {
-      applyDate(d); got.push('소비기한');
+      if (!d.time && v?.time_seen) { const tm = readTime(String(v.time_seen).slice(0, 20)); if (tm) { const o = out(...d.date.split('-').map(Number), tm.h, tm.mi); if (o) { d.date = o.date; d.time = o.time; } } }
+      applyDate(d); got.push(st.kind === 'fresh' && d.time ? '소비기한(시간까지)' : '소비기한');
+      if (st.kind === 'fresh' && !d.time) { $('fTime').value = '23:59'; how += ' 시간은 읽지 못해서 23:59로 두었어요. 라벨의 시간을 보고 꼭 고쳐 주세요.'; }
       if (printed && d.order === printed) { how = ` 포장에 적힌 규칙(${rule || ORDER_KO[printed]})대로 ${ORDER_KO[printed]} 순으로 읽었어요.`; rememberOrder(name, printed); }
       else if (known && d.order === known) how = ` 이 상품은 전에 고른 ${ORDER_KO[known]} 순으로 읽었어요.`;
       else if (d.order === 'DMY' || d.order === 'MDY') how = ` 가능한 순서가 하나뿐이라 ${ORDER_KO[d.order]} 순으로 읽었어요.`;
