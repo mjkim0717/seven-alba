@@ -167,7 +167,13 @@
       catch { $('shBlob').select(); $('shCopy').textContent = '길게 눌러 복사하세요'; }
     };
 
-    if (!get(K.key)) setTimeout(hasVault ? openLock : open, 300);
+    /* first visit on this device: the usage notice first, then the password or settings */
+    const next = () => { if (!get(K.key)) (hasVault ? openLock : open)(); };
+    const seen = () => { put('gm-notice1', '1'); if ($('gmUse').open) $('gmUse').close(); setTimeout(next, 50); };
+    $('useOk').onclick = seen;
+    $('gmUse').addEventListener('cancel', e => { e.preventDefault(); seen(); });  /* Esc / back */
+    $('useAgain').onclick = () => { dlg.close(); $('gmUse').showModal(); };
+    setTimeout(() => get('gm-notice1') ? next() : $('gmUse').showModal(), 300);
   });
 })();
 </script>

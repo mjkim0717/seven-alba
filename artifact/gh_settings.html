@@ -1,3 +1,19 @@
+<dialog id="gmUse" class="gm" aria-labelledby="useT">
+  <h3 id="useT">⚠ 사진 읽기는 하루 횟수가 정해져 있어요</h3>
+  <p>사진 읽기는 무료 제미나이 API로 돌아가요. 이 페이지를 쓰는 <b>모든 사람이 한도 하나를 같이 써요.</b></p>
+  <ul class="gm-list">
+    <li><b>하루 약 500번</b>, <b>1분에 약 15번</b>까지예요(지금 기준, 구글이 바꿀 수 있어요). 하루 한도는 매일 <b>오후 5시쯤</b> 다시 채워져요.</li>
+    <li>"읽기" 한 번이 1번이에요. 포스기 화면은 5장마다 1번씩 들어요.</li>
+    <li>한도를 넘으면 돈이 나가지 않고, "무료 한도에 닿았어요"가 뜨면서 사진 읽기만 멈춰요. 그동안은 숫자를 직접 넣어 주세요.</li>
+  </ul>
+  <p><b>아껴 쓰는 법</b></p>
+  <ul class="gm-list">
+    <li>잘 나온 사진 한 장으로 한 번에 읽어요. 흔들리거나 어두우면 다시 찍고 나서 읽어요.</li>
+    <li>담배 재고는 포스기 화면 여러 장보다 영수증 한 장이 적게 들어요.</li>
+    <li>결과가 거의 맞으면 다시 읽지 말고 숫자만 고쳐요.</li>
+  </ul>
+  <button id="useOk" class="ok wide">알겠어요</button>
+</dialog>
 <dialog id="gmLock" class="gm" aria-labelledby="lkT">
   <h3 id="lkT">비밀번호를 넣어 주세요</h3>
   <p>같이 일하는 사람끼리 쓰는 페이지예요. 비밀번호는 한 번만 넣으면 이 기기에서 계속 쓸 수 있어요.</p>
@@ -16,6 +32,7 @@
   <p class="gm-msg" id="gmMsg" aria-live="polite"></p>
   <div class="row"><button id="gmSave" class="ok">확인하고 저장</button><button id="gmClose" class="ghost">닫기</button></div>
   <button id="gmForget" class="ghost wide">이 기기에서 키 지우기</button>
+  <button id="useAgain" class="ghost wide">사용량 안내 다시 보기</button>
   <details id="gmShare" class="gm-share">
     <summary>동료와 같이 쓰기 (키 주인만)</summary>
     <p>위에 넣은 내 키를 비밀번호로 잠근 암호문을 만들어요. 이 암호문을 페이지에 넣으면 비밀번호를 아는 사람만 내 키로 사진을 읽을 수 있어요.</p>

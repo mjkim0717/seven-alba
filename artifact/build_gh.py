@@ -40,6 +40,8 @@ dialog.gm .ok{background:var(--g);color:var(--lime)}
 dialog.gm .gm-msg{min-height:1.5em;font-weight:600}
 dialog.gm .gm-note{font-size:12px;color:var(--mut);margin-top:10px}
 dialog.gm .wide{width:100%;min-height:44px;margin-top:8px}
+dialog.gm .gm-list{margin:0 0 10px;padding-left:18px;font-size:14px;line-height:1.5}
+dialog.gm .gm-list li{margin-bottom:4px}
 dialog.gm .gm-share{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 dialog.gm .gm-share summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
 dialog.gm textarea{width:100%;font:12px/1.4 monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--field);color:var(--ink);word-break:break-all}
