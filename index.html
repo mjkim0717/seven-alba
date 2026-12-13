@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소비기한 스캐너</title>
+<meta name="theme-color" content="#00463c">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1714);--ink:light-dark(#12201c,#e9f2ee);--mut:light-dark(#5a6b66,#9db0aa);--line:light-dark(#dde5e2,#24332f);--card:light-dark(#f3f7f5,#14221e);--g:#00463c;--lime:#e6f5c8;--red:#ff6f59;--amber:#f2b33d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:0 16px;font-weight:600;cursor:pointer;background:var(--card);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.pri{background:var(--red);color:#fff}
+button.dark{background:var(--g);color:var(--lime)}
+header{background:var(--g);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 16px}
+header h1{font-size:20px;margin:0;flex:1;font-weight:800;line-height:1.1}
+header button{background:rgba(255,255,255,.14);color:#fff}
+nav{display:flex;background:var(--g);padding:0 8px}
+nav button{flex:1;background:none;color:#b9d6cc;border-radius:0;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:#fff;border-bottom-color:var(--red)}
+main{max-width:720px;margin:0 auto}
+section[hidden]{display:none}
+.cam{position:relative;background:#000;aspect-ratio:3/4;max-height:62vh;width:100%;overflow:hidden}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.box{position:absolute;left:8%;right:8%;top:36%;height:28%;border:3px solid var(--lime);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
+.box.tag{top:30%;height:40%;border-color:var(--amber)}
+.hint{position:absolute;left:0;right:0;top:12px;text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 4px #000;padding:0 12px}
+.stat{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(0,0,0,.6);color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;min-height:40px}
+.stat b{color:var(--lime)}
+.ctl{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap}
+.ctl button{flex:1 1 140px}
+.alert{margin:0 16px 16px;border-radius:14px;background:var(--red);color:#fff;padding:16px}
+.alert.exp{background:#b3261e}
+.alert h2{margin:0 0 4px;font-size:26px;line-height:1.1}
+.alert p{margin:0 0 12px}
+.alert input{width:100%;min-height:44px;border-radius:10px;border:0;padding:0 12px;margin-bottom:8px;font-size:16px;color:#12201c;background:#fff}
+.alert .row{display:flex;gap:8px;flex-wrap:wrap}
+.alert .row button{flex:1 1 120px;background:#fff;color:#7a1d10}
+.alert .row button.pri{background:var(--g);color:var(--lime)}
+.pad{padding:16px}
+h2.t{font-size:24px;margin:0 0 12px;line-height:1.1}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.badge{font-weight:800;font-size:14px;border-radius:8px;padding:4px 8px;white-space:nowrap;text-align:center;min-width:64px}
+.b-exp{background:#b3261e;color:#fff}.b-hot{background:var(--red);color:#fff}.b-warm{background:var(--amber);color:#2b1d00}.b-ok{background:var(--lime);color:var(--g)}
+.nm{font-weight:600;overflow-wrap:anywhere}
+.sub{color:var(--mut);font-size:14px}
+li.done .nm{text-decoration:line-through;color:var(--mut)}
+li .acts{display:flex;gap:6px;grid-column:2;flex-wrap:wrap}
+li .acts button{padding:0 10px;font-size:14px}
+.empty{color:var(--mut);padding:24px 0}
+label.f{display:block;margin:0 0 16px}
+label.f span{display:block;font-weight:600;margin-bottom:6px}
+label.f small{display:block;color:var(--mut);font-size:14px;margin-top:4px}
+label.f input,label.f select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink);font-size:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.seg button[aria-pressed=true]{background:var(--g);color:var(--lime)}
+.note{background:var(--card);border-radius:10px;padding:12px;font-size:14px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--g);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:9;max-width:90vw}
+.manual{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 16px}
+.manual input{flex:1 1 200px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);color:var(--ink);font-size:16px}
+@media(prefers-reduced-motion:no-preference){.alert{animation:pop .2s ease-out}@keyframes pop{from{transform:scale(.96);opacity:.4}}}
+</style>
+</head>
+<body>
+<header><h1>소비기한 스캐너</h1><span id="cnt" class="sub" style="color:#cfe6dd"></span></header>
+<nav role="tablist">
+  <button role="tab" data-tab="scan" aria-selected="true">스캔</button>
+  <button role="tab" data-tab="list" aria-selected="false">임박 목록</button>
+  <button role="tab" data-tab="set" aria-selected="false">설정</button>
+</nav>
+<main>
+<section id="tab-scan">
+  <div class="cam">
+    <video id="vid" playsinline muted autoplay></video>
+    <div id="box" class="box"></div>
+    <div id="hint" class="hint">초록 칸 안에 소비기한 글자를 맞춰 주세요</div>
+    <div id="stat" class="stat">카메라를 켜면 스캔을 시작해요</div>
+  </div>
+  <div id="alertBox"></div>
+  <div class="ctl">
+    <button id="bStart" class="dark">카메라 켜기</button>
+    <button id="bShot">지금 인식</button>
+  </div>
+  <div class="manual">
+    <input id="mDate" type="datetime-local" aria-label="소비기한 직접 입력">
+    <button id="bManual">날짜 직접 입력</button>
+  </div>
+</section>
+
+<section id="tab-list" hidden>
+  <div class="pad">
+    <h2 class="t">임박 상품</h2>
+    <div class="ctl" style="padding:0 0 8px">
+      <button id="bCopy">인수인계 복사</button>
+      <button id="bClear">완료 항목 지우기</button>
+    </div>
+    <ul id="list" class="list"></ul>
+  </div>
+</section>
+
+<section id="tab-set" hidden>
+  <div class="pad">
+    <h2 class="t">설정</h2>
+    <label class="f"><span>글자 인식 방식</span>
+      <div class="seg" role="group" aria-label="글자 인식 방식">
+        <button id="mLocal" type="button">휴대폰 안에서 (무료)</button>
+        <button id="mAI" type="button">AI 인식 (Claude)</button>
+      </div>
+      <small id="modeDesc"></small>
+    </label>
+    <div id="aiOpts">
+      <label class="f"><span>Claude API 키</span>
+        <input id="sKey" type="password" autocomplete="off" placeholder="sk-ant-...">
+        <small>이 휴대폰 브라우저에만 저장돼요. 키는 console.anthropic.com 에서 만들 수 있어요.</small>
+      </label>
+      <label class="f"><span>AI 모델</span>
+        <select id="sModel">
+          <option value="claude-opus-5-5">Claude Opus 5.5 (가장 정확)</option>
+          <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (중간)</option>
+          <option value="claude-haiku-5-5">Claude Haiku 5.5 (가장 저렴·빠름)</option>
+        </select>
+        <small>한 번 인식할 때 대략 Opus 6원, Sonnet 3원, Haiku 0.2원 안팎이에요(사진 크기에 따라 달라요).</small>
+      </label>
+      <label class="f"><span>AI 자동 스캔</span>
+        <select id="sAuto">
+          <option value="0">끄기 (버튼 눌렀을 때만 인식)</option>
+          <option value="3">3초마다</option>
+          <option value="5">5초마다</option>
+          <option value="10">10초마다</option>
+        </select>
+        <small>자동 스캔은 사진을 계속 보내서 요금이 쌓여요. 3초마다면 1시간에 1,200번이에요.</small>
+      </label>
+    </div>
+    <label class="f"><span>임박 기준</span>
+      <select id="sTh">
+        <option value="3">3시간 이내</option>
+        <option value="6">6시간 이내</option>
+        <option value="12">12시간 이내</option>
+        <option value="24">24시간 이내</option>
+        <option value="48">48시간 이내</option>
+        <option value="72">3일 이내</option>
+      </select>
+    </label>
+    <label class="f"><span>연도 없는 날짜</span>
+      <select id="sNoYear">
+        <option value="1">시간까지 찍힌 것만 인정 (오인식 적음)</option>
+        <option value="0">월.일만 있어도 인정</option>
+      </select>
+    </label>
+    <p class="note">기록은 이 휴대폰 브라우저에만 저장돼요. 브라우저 데이터를 지우면 함께 지워져요.</p>
+  </div>
+</section>
+</main>
+<canvas id="cv" hidden></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script type="module">
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+const S = Object.assign({ mode: 'local', key: '', model: 'claude-opus-5-5', auto: 0, th: 24, noYear: 1 }, load('fx-set', {}));
+let items = load('fx-items', []);
+let stream = null, busy = false, timer = null, pending = null, phase = 'date', lastHit = { k: '', t: 0 };
+let worker = null, workerLang = '';
+
+/* ---------- tabs ---------- */
+function show(tab) {
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  ['scan', 'list', 'set'].forEach(t => $('tab-' + t).hidden = t !== tab);
+  if (tab === 'list') renderList();
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.tab));
+
+/* ---------- settings ---------- */
+function renderSet() {
+  $('mLocal').setAttribute('aria-pressed', S.mode === 'local');
+  $('mAI').setAttribute('aria-pressed', S.mode === 'ai');
+  $('aiOpts').hidden = S.mode !== 'ai';
+  $('modeDesc').textContent = S.mode === 'local'
+    ? '무료, 인터넷 없이도 돼요. 카메라를 비추는 동안 계속 자동으로 읽어요. 점 모양 작은 글씨는 잘 못 읽을 수 있어요.'
+    : '훨씬 정확하고 가격표 상품명도 잘 읽어요. 인식할 때마다 API 요금이 나가고 인터넷이 필요해요.';
+  $('sKey').value = S.key; $('sModel').value = S.model; $('sAuto').value = S.auto;
+  $('sTh').value = S.th; $('sNoYear').value = S.noYear;
+}
+const setS = (k, v) => { S[k] = v; save('fx-set', S); renderSet(); restartLoop(); };
+$('mLocal').onclick = () => setS('mode', 'local');
+$('mAI').onclick = () => setS('mode', 'ai');
+$('sKey').onchange = e => setS('key', e.target.value.trim());
+$('sModel').onchange = e => setS('model', e.target.value);
+$('sAuto').onchange = e => setS('auto', +e.target.value);
+$('sTh').onchange = e => { setS('th', +e.target.value); renderList(); };
+$('sNoYear').onchange = e => setS('noYear', +e.target.value);
+
+/* ---------- camera ---------- */
+async function startCam() {
+  if (stream) { stopCam(); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    $('vid').srcObject = stream;
+    await $('vid').play();
+    $('bStart').textContent = '카메라 끄기';
+    status('스캔 중이에요');
+    restartLoop();
+  } catch (e) {
+    stream = null;
+    status(location.protocol === 'https:' || location.hostname === 'localhost'
+      ? '카메라를 켤 수 없어요. 브라우저 카메라 권한을 확인해 주세요.'
+      : '카메라는 https 주소에서만 켜져요. 아래 "휴대폰에서 여는 법"을 참고해 주세요.');
+  }
+}
+function stopCam() {
+  stream?.getTracks().forEach(t => t.stop());
+  stream = null; clearTimeout(timer);
+  $('bStart').textContent = '카메라 켜기';
+  status('카메라가 꺼져 있어요');
+}
+$('bStart').onclick = startCam;
+document.addEventListener('visibilitychange', () => { if (document.hidden && stream) stopCam(); });
+
+function status(html) { $('stat').innerHTML = html; }
+
+/* grab the area inside the guide box */
+function grab(maxW) {
+  const v = $('vid'), box = $('box'), cam = v.parentElement;
+  const vw = v.videoWidth, vh = v.videoHeight;
+  if (!vw) return null;
+  const cw = cam.clientWidth, ch = cam.clientHeight;
+  const sc = Math.max(cw / vw, ch / vh);
+  const ox = (cw - vw * sc) / 2, oy = (ch - vh * sc) / 2;
+  const r = box.getBoundingClientRect(), c = cam.getBoundingClientRect();
+  let sx = (r.left - c.left - ox) / sc, sy = (r.top - c.top - oy) / sc, sw = r.width / sc, sh = r.height / sc;
+  sx = Math.max(0, sx); sy = Math.max(0, sy); sw = Math.min(vw - sx, sw); sh = Math.min(vh - sy, sh);
+  const k = Math.min(1, maxW / sw);
+  const cv = $('cv'); cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  g.drawImage(v, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+  return cv;
+}
+function boost(cv) {
+  const g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    let y = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+    y = Math.max(0, Math.min(255, (y - 128) * 1.6 + 128));
+    p[i] = p[i + 1] = p[i + 2] = y;
+  }
+  g.putImageData(d, 0, 0);
+  return cv;
+}
+
+/* ---------- local OCR (Tesseract) ---------- */
+async function ocr(cv, lang) {
+  if (!window.Tesseract) throw new Error('글자 인식 엔진을 불러오지 못했어요 (인터넷 연결 확인)');
+  if (!worker || workerLang !== lang) {
+    status('글자 인식 엔진 준비 중이에요… (처음 한 번만 오래 걸려요)');
+    if (worker) await worker.terminate();
+    worker = await Tesseract.createWorker(lang);
+    workerLang = lang;
+  }
+  const { data } = await worker.recognize(cv);
+  return data.text || '';
+}
+
+/* ---------- AI OCR (Claude) ---------- */
+let Anthropic = null;
+async function claude(cv, kind) {
+  if (!S.key) throw new Error('설정에서 Claude API 키를 넣어 주세요');
+  if (!Anthropic) Anthropic = (await import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk/+esm')).default;
+  const client = new Anthropic({ apiKey: S.key, dangerouslyAllowBrowser: true });
+  const data = cv.toDataURL('image/jpeg', 0.85).split(',')[1];
+  const ask = kind === 'date'
+    ? `편의점 상품 포장에 인쇄된 소비기한(유통기한) 날짜와 시간을 읽어 주세요. 오늘은 ${new Date().toLocaleDateString('ko-KR')}입니다. 제조일자는 무시하고 소비기한만 읽으세요. 날짜가 안 보이거나 확실하지 않으면 found를 false로 하세요. 다른 말 없이 JSON 한 줄만 답하세요: {"found":true,"date":"YYYY-MM-DD","time":"HH:MM 또는 null"}`
+    : '편의점 진열대 가격표 사진입니다. 상품명과 판매가를 읽어 주세요. 다른 말 없이 JSON 한 줄만 답하세요: {"name":"상품명","price":"숫자만 또는 null"}';
+  let res;
+  try {
+    res = await client.messages.create({
+      model: S.model,
+      max_tokens: 1024,
+      output_config: { effort: 'low' },
+      messages: [{ role: 'user', content: [
+        { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } },
+        { type: 'text', text: ask }
+      ] }]
+    });
+  } catch (e) {
+    if (e instanceof Anthropic.AuthenticationError) throw new Error('API 키가 올바르지 않아요');
+    if (e instanceof Anthropic.RateLimitError) throw new Error('요청이 너무 많아요. 잠시 뒤 다시 해 주세요');
+    if (e instanceof Anthropic.APIConnectionError) throw new Error('인터넷 연결을 확인해 주세요');
+    if (e instanceof Anthropic.APIError) throw new Error('AI 오류: ' + (e.message || e.status));
+    throw e;
+  }
+  if (res.stop_reason === 'refusal') throw new Error('AI가 이 사진을 처리하지 않았어요');
+  const txt = res.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  const m = txt.match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  try { return JSON.parse(m[0]); } catch { return null; }
+}
+
+/* ---------- date parsing ---------- */
+function parseDates(raw) {
+  const t = raw.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1').replace(/[,·]/g, '.').replace(/\s+/g, ' ');
+  const now = new Date(), Y = now.getFullYear(), out = [];
+  const mk = (y, mo, d, h, mi) => {
+    if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59) return;
+    const dt = new Date(y, mo - 1, d, h, mi);
+    if (dt.getMonth() !== mo - 1) return;
+    const days = (dt - now) / 864e5;
+    if (days < -30 || days > 1100) return;
+    out.push(dt);
+  };
+  const full = /(20)?(\d{2})\s?[.\-\/년]\s?(\d{1,2})\s?[.\-\/월]\s?(\d{1,2})\s?일?(?:\s*(\d{1,2})\s?[:시]\s?(\d{2})?)?/g;
+  let m;
+  while ((m = full.exec(t))) {
+    const has = m[5] != null;
+    mk(2000 + +m[2], +m[3], +m[4], has ? +m[5] : 23, has ? +(m[6] || 0) : 59);
+  }
+  if (!out.length) {
+    const short = /(\d{1,2})\s?[.\/월]\s?(\d{1,2})\s?일?(?:\s*(\d{1,2})\s?[:시]\s?(\d{2})?)?/g;
+    while ((m = short.exec(t))) {
+      const has = m[3] != null;
+      if (S.noYear && !has) continue;
+      let y = Y; if (+m[1] < now.getMonth() - 5) y++;
+      mk(y, +m[1], +m[2], has ? +m[3] : 23, has ? +(m[4] || 0) : 59);
+    }
+  }
+  out.sort((a, b) => a - b);
+  return out;
+}
+
+/* ---------- scan loop ---------- */
+function restartLoop() { clearTimeout(timer); if (stream && phase === 'date' && !pending) schedule(); }
+function schedule() {
+  clearTimeout(timer);
+  if (S.mode === 'local') timer = setTimeout(tick, 350);
+  else if (S.auto > 0) timer = setTimeout(tick, S.auto * 1000);
+  else status(`AI 인식 모드예요. 소비기한을 칸에 맞추고 <b>지금 인식</b>을 눌러 주세요`);
+}
+async function tick(manual) {
+  if (!stream || busy || pending) return;
+  busy = true;
+  try {
+    let dt = null;
+    if (S.mode === 'local') {
+      const cv = grab(1000); if (!cv) return;
+      const txt = await ocr(boost(cv), 'eng');
+      dt = parseDates(txt)[0] || null;
+      status(dt ? `읽음: <b>${fmt(dt)}</b>` : '소비기한을 찾는 중… <span style="opacity:.7">(' + esc(txt.replace(/\s+/g, ' ').slice(0, 40)) + ')</span>');
+    } else {
+      const cv = grab(900); if (!cv) return;
+      status('AI가 읽는 중…');
+      const r = await claude(cv, 'date');
+      if (r && r.found && r.date) {
+        const [y, mo, d] = r.date.split('-').map(Number);
+        const [h, mi] = (r.time && /\d/.test(r.time) ? r.time : '23:59').split(':').map(Number);
+        dt = new Date(y, mo - 1, d, h, mi || 0);
+        if (isNaN(dt)) dt = null;
+      }
+      status(dt ? `읽음: <b>${fmt(dt)}</b>` : '소비기한을 찾지 못했어요');
+    }
+    if (dt) onDate(dt, manual);
+  } catch (e) {
+    status(esc(e.message || e));
+  } finally {
+    busy = false;
+    if (!pending && phase === 'date') schedule();
+  }
+}
+$('bShot').onclick = () => {
+  if (!stream) { status('먼저 카메라를 켜 주세요'); return; }
+  if (phase === 'tag') { readTag(); return; }
+  tick(true);
+};
+
+function hoursLeft(dt) { return (new Date(dt) - Date.now()) / 36e5; }
+function onDate(dt, manual) {
+  const h = hoursLeft(dt), k = dt.getTime();
+  if (h > S.th) { if (manual) toast(`${fmt(dt)} · 아직 여유 있어요 (${left(dt)})`); return; }
+  if (!manual && lastHit.k === k && Date.now() - lastHit.t < 15000) return;
+  lastHit = { k, t: Date.now() };
+  pending = { exp: k };
+  navigator.vibrate?.([200, 80, 200]);
+  phase = 'tag';
+  $('box').classList.add('tag');
+  $('hint').textContent = '노란 칸 안에 이 상품의 가격표를 맞춰 주세요';
+  status(`임박 상품 발견! 가격표를 비추고 <b>가격표 촬영</b>을 눌러 주세요`);
+  $('bShot').textContent = '가격표 촬영';
+  $('bShot').classList.add('pri');
+  renderAlert();
+}
+function renderAlert(name = '', price = '') {
+  if (!pending) { $('alertBox').innerHTML = ''; return; }
+  const exp = hoursLeft(pending.exp) < 0;
+  $('alertBox').innerHTML = `<div class="alert ${exp ? 'exp' : ''}">
+    <h2>${exp ? '기한 지남' : left(pending.exp) + ' 남음'}</h2>
+    <p>소비기한 ${fmt(pending.exp)}</p>
+    <input id="aName" placeholder="상품명 (가격표 촬영하면 자동으로 채워져요)" value="${esc(name)}">
+    <input id="aPrice" inputmode="numeric" placeholder="가격 (선택)" value="${esc(price)}">
+    <div class="row">
+      <button id="aSave" class="pri">저장</button>
+      <button id="aSkip">건너뛰기</button>
+    </div></div>`;
+  $('aSave').onclick = () => {
+    items.push({ id: Date.now(), name: $('aName').value.trim() || '이름 없는 상품', price: $('aPrice').value.replace(/[^\d]/g, ''), exp: pending.exp, at: Date.now(), done: false });
+    save('fx-items', items); updCount();
+    toast('저장했어요'); resetScan();
+  };
+  $('aSkip').onclick = resetScan;
+}
+function resetScan() {
+  pending = null; phase = 'date';
+  $('box').classList.remove('tag');
+  $('hint').textContent = '초록 칸 안에 소비기한 글자를 맞춰 주세요';
+  $('bShot').textContent = '지금 인식'; $('bShot').classList.remove('pri');
+  renderAlert();
+  if (stream) { status('스캔 중이에요'); restartLoop(); }
+}
+
+async function readTag() {
+  if (busy) return;
+  busy = true;
+  const keepName = $('aName')?.value, keepPrice = $('aPrice')?.value;
+  try {
+    status('가격표를 읽는 중…');
+    let name = '', price = '';
+    if (S.mode === 'ai') {
+      const r = await claude(grab(1100), 'tag');
+      name = r?.name || ''; price = String(r?.price ?? '').replace(/[^\d]/g, '');
+    } else {
+      const txt = await ocr(boost(grab(1400)), 'kor+eng');
+      const lines = txt.split('\n').map(s => s.trim()).filter(Boolean);
+      const pm = txt.replace(/\s/g, '').match(/(\d{1,3}(?:,\d{3})+|\d{3,6})원?/g) || [];
+      price = (pm.map(s => s.replace(/[^\d]/g, '')).filter(n => +n >= 300 && +n <= 100000).sort((a, b) => b - a)[0]) || '';
+      name = lines.filter(l => /[가-힣]{2,}/.test(l)).map(l => l.replace(/[\d,원₩]+/g, '').replace(/[^\w가-힣()&+\-/ ]/g, '').trim())
+        .filter(l => !/행사|할인|원산지|단위|판매가|가격/.test(l)).sort((a, b) => b.length - a.length)[0] || '';
+    }
+    renderAlert(name || keepName || '', price || keepPrice || '');
+    status(name ? '읽은 내용이 맞는지 확인하고 <b>저장</b>을 눌러 주세요' : '상품명을 못 읽었어요. 다시 찍거나 직접 입력해 주세요');
+  } catch (e) {
+    status(esc(e.message || e));
+  } finally { busy = false; }
+}
+
+/* manual entry */
+$('bManual').onclick = () => {
+  const v = $('mDate').value; if (!v) { toast('날짜와 시간을 먼저 골라 주세요'); return; }
+  const dt = new Date(v);
+  pending = { exp: dt.getTime() }; phase = 'tag';
+  $('box').classList.add('tag'); clearTimeout(timer);
+  $('hint').textContent = '노란 칸 안에 이 상품의 가격표를 맞춰 주세요';
+  $('bShot').textContent = '가격표 촬영'; $('bShot').classList.add('pri');
+  renderAlert();
+};
+
+/* ---------- list ---------- */
+function fmt(t) { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+function left(t) {
+  const h = hoursLeft(t);
+  if (h < 0) return '지남';
+  if (h < 1) return Math.max(1, Math.round(h * 60)) + '분';
+  if (h < 48) return Math.floor(h) + '시간';
+  return Math.floor(h / 24) + '일';
+}
+function cls(t) { const h = hoursLeft(t); return h < 0 ? 'b-exp' : h < 3 ? 'b-hot' : h <= S.th ? 'b-warm' : 'b-ok'; }
+function renderList() {
+  items.sort((a, b) => (a.done - b.done) || (a.exp - b.exp));
+  $('list').innerHTML = items.length ? items.map(it => `
+    <li class="${it.done ? 'done' : ''}">
+      <span class="badge ${cls(it.exp)}">${left(it.exp)}</span>
+      <div><div class="nm">${esc(it.name)}</div><div class="sub">기한 ${fmt(it.exp)}${it.price ? ' · ' + (+it.price).toLocaleString('ko-KR') + '원' : ''}</div></div>
+      <div class="acts"><button data-done="${it.id}">${it.done ? '되돌리기' : '폐기 완료'}</button><button data-del="${it.id}" aria-label="삭제">삭제</button></div>
+    </li>`).join('') : '<li class="empty" style="display:block">아직 기록한 임박 상품이 없어요.</li>';
+  updCount();
+}
+$('list').onclick = e => {
+  const d = e.target.dataset;
+  if (d.done) { const it = items.find(i => i.id == d.done); it.done = !it.done; }
+  else if (d.del) items = items.filter(i => i.id != d.del);
+  else return;
+  save('fx-items', items); renderList();
+};
+$('bClear').onclick = () => { items = items.filter(i => !i.done); save('fx-items', items); renderList(); };
+$('bCopy').onclick = async () => {
+  const live = items.filter(i => !i.done);
+  const txt = live.length ? '[소비기한 임박 상품]\n' + live.map(i => `- ${i.name} : ${fmt(i.exp)} (${left(i.exp)}${hoursLeft(i.exp) < 0 ? '' : ' 남음'})`).join('\n') : '임박 상품 없음';
+  try { await navigator.clipboard.writeText(txt); toast('복사했어요. 메신저에 붙여 넣으세요'); } catch { toast('복사하지 못했어요'); }
+};
+function updCount() { const n = items.filter(i => !i.done).length; $('cnt').textContent = n ? `임박 ${n}개` : ''; }
+
+let tt; function toast(m) { document.querySelector('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.append(d); clearTimeout(tt); tt = setTimeout(() => d.remove(), 2500); }
+
+setInterval(() => { if (!$('tab-list').hidden) renderList(); else updCount(); }, 60000);
+renderSet(); updCount();
+}
+</script>
+</body>
+</html>
