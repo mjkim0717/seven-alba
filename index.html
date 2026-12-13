@@ -348,7 +348,7 @@ li.done .nm{text-decoration:line-through;color:var(--mut)}
    the page is public, so only the encrypted key is in it, and a coworker unlocks it once per device. */
 (() => {
   const API = 'https://generativelanguage.googleapis.com/v1beta';
-  const VAULT = '';
+  const VAULT = 'gv1.mmIE99bx+4C9IqM4Y7ug4eB7LOqGvgmlhgZnDhqoZJTlpr+pafgWvO4kguSLxBZJJO/YzKi3dZpAMVVRbUXZ0mdIHyScnN5JLAfSkmAGQTn57bCJtPIqAa3XFDZEa5kBTw==';
   const K = { key: 'gm-key', quick: 'gm-quick', main: 'gm-main', shared: 'gm-shared' };
   const get = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
   const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch { return false; } };
