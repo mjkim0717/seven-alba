@@ -39,9 +39,11 @@ dialog.gm .row button{flex:1;min-height:48px}
 dialog.gm .ok{background:var(--g);color:var(--lime)}
 dialog.gm .gm-msg{min-height:1.5em;font-weight:600}
 dialog.gm .gm-note{font-size:12px;color:var(--mut);margin-top:10px}
+dialog.gm .wide{width:100%;min-height:44px;margin-top:8px}
+dialog.gm .gm-share{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+dialog.gm .gm-share summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
+dialog.gm textarea{width:100%;font:12px/1.4 monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--field);color:var(--ink);word-break:break-all}
 button.danger{''')
-rep('<p class="note" id="note">', settings + '<p class="note" id="note">')
-rep('<script>\n{', shim + '<script>\n{')
 
 # records live in this browser here, not in an account
 rep("$('note').textContent = why + ' 지금은 이 기기 브라우저에만 저장돼요.';",
@@ -56,6 +58,19 @@ rep("if (!d || !u) { clearTimeout(failTimer); useLocal('로그인하지 않았�
 s = s.replace('Claude', 'AI')
 # a missing key hides the read buttons; point to the settings instead of "AI를 쓸 수 없어"
 s = s.replace('AI를 쓸 수 없어', 'API 키가 없어(⚙ 설정)')
+# 429 from Gemini's free tier: per-minute or daily quota (daily resets at midnight Pacific, 16-17h in Korea)
+s = s.replace('잠시 사용량이 많아요.', '무료 한도에 닿았어요(분당 또는 하루 한도, 하루 한도는 오후 5시쯤 초기화).')
+
+# shared key locked with a password (made in the settings dialog, pasted into gh_vault.txt)
+vault_path = os.path.join(here, 'gh_vault.txt')
+vault = io.open(vault_path, encoding='utf-8').read().strip() if os.path.exists(vault_path) else ''
+if vault and not re.fullmatch(r'gv1\.[A-Za-z0-9+/=]+', vault):
+    sys.exit('gh_vault.txt is not a gv1 blob')
+shim = shim.replace('__GM_VAULT__', vault)
+
+# settings dialogs before the app's note, the Gemini runtime before the app script
+rep('<p class="note" id="note">', settings + '<p class="note" id="note">')
+rep('<script>\n{', shim + '<script>\n{')
 
 out = os.path.join(here, '..', 'index.html')
 io.open(out, 'w', encoding='utf-8', newline='').write(s)

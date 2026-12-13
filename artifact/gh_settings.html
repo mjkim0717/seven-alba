@@ -1,11 +1,31 @@
+<dialog id="gmLock" class="gm" aria-labelledby="lkT">
+  <h3 id="lkT">비밀번호를 넣어 주세요</h3>
+  <p>같이 일하는 사람끼리 쓰는 페이지예요. 비밀번호는 한 번만 넣으면 이 기기에서 계속 쓸 수 있어요.</p>
+  <label>비밀번호<input id="lkPw" type="password" autocomplete="current-password"></label>
+  <p class="gm-msg" id="lkMsg" aria-live="polite"></p>
+  <div class="row"><button id="lkGo" class="ok">열기</button><button id="lkClose" class="ghost">나중에</button></div>
+  <button id="lkOwn" class="ghost wide">내 API 키로 쓰기</button>
+  <p class="gm-note">비밀번호 없이도 기록은 쓸 수 있어요. 사진 읽기만 안 돼요.</p>
+</dialog>
 <dialog id="gmDlg" class="gm" aria-labelledby="gmT">
   <h3 id="gmT">제미나이 설정</h3>
-  <p>사진 읽기는 내 제미나이 API 키로 돌아가요. 키는 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에서 만들 수 있어요.</p>
+  <p>사진 읽기는 제미나이 API 키로 돌아가요. 키는 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에서 만들 수 있어요.</p>
   <label>API 키<input id="gmKey" type="password" autocomplete="off" spellcheck="false" placeholder="AI Studio에서 복사한 키"></label>
   <label>빠른 모델 <small>(소비기한 날짜, 분류 읽기)</small><select id="gmQuick"></select></label>
   <label>정확한 모델 <small>(재고 목록, 매대·보루 세기)</small><select id="gmMain"></select></label>
   <p class="gm-msg" id="gmMsg" aria-live="polite"></p>
   <div class="row"><button id="gmSave" class="ok">확인하고 저장</button><button id="gmClose" class="ghost">닫기</button></div>
   <button id="gmForget" class="ghost wide">이 기기에서 키 지우기</button>
-  <p class="gm-note">키와 기록은 이 기기 브라우저에만 저장돼요. 다른 사람과 같이 쓰는 기기에서는 키를 넣지 마세요. 무료 등급에서는 구글이 보낸 사진과 글을 서비스 개선에 쓸 수 있어요.</p>
+  <details id="gmShare" class="gm-share">
+    <summary>동료와 같이 쓰기 (키 주인만)</summary>
+    <p>위에 넣은 내 키를 비밀번호로 잠근 암호문을 만들어요. 이 암호문을 페이지에 넣으면 비밀번호를 아는 사람만 내 키로 사진을 읽을 수 있어요.</p>
+    <label>비밀번호 <small>(10자 이상)</small><input id="shPw" type="password" autocomplete="new-password"></label>
+    <label>비밀번호 다시<input id="shPw2" type="password" autocomplete="new-password"></label>
+    <button id="shMake" class="ghost wide">암호문 만들기</button>
+    <div id="shOut" hidden>
+      <textarea id="shBlob" readonly rows="4" aria-label="암호문"></textarea>
+      <button id="shCopy" class="ghost wide">복사</button>
+    </div>
+  </details>
+  <p class="gm-note">키와 기록은 이 기기 브라우저에만 저장돼요. 무료 등급에서는 구글이 보낸 사진과 글을 서비스 개선에 쓸 수 있어요.</p>
 </dialog>

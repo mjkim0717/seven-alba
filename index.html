@@ -117,6 +117,10 @@ dialog.gm .row button{flex:1;min-height:48px}
 dialog.gm .ok{background:var(--g);color:var(--lime)}
 dialog.gm .gm-msg{min-height:1.5em;font-weight:600}
 dialog.gm .gm-note{font-size:12px;color:var(--mut);margin-top:10px}
+dialog.gm .wide{width:100%;min-height:44px;margin-top:8px}
+dialog.gm .gm-share{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+dialog.gm .gm-share summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
+dialog.gm textarea{width:100%;font:12px/1.4 monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--field);color:var(--ink);word-break:break-all}
 button.danger{background:#d0321f;color:#fff}
 dialog#wipeDlg{border:0;border-radius:16px;padding:20px;max-width:340px;width:calc(100% - 40px);background:var(--card,#fff);color:var(--ink,#12201c)}
 dialog#wipeDlg::backdrop{background:rgba(0,0,0,.55)}
@@ -302,31 +306,78 @@ li.done .nm{text-decoration:line-through;color:var(--mut)}
   <div class="row"><button id="wipeNo" class="ghost">취소</button><button id="wipeYes" class="danger">삭제</button></div>
 </dialog>
 <button id="undo" class="undo" hidden></button>
+<dialog id="gmLock" class="gm" aria-labelledby="lkT">
+  <h3 id="lkT">비밀번호를 넣어 주세요</h3>
+  <p>같이 일하는 사람끼리 쓰는 페이지예요. 비밀번호는 한 번만 넣으면 이 기기에서 계속 쓸 수 있어요.</p>
+  <label>비밀번호<input id="lkPw" type="password" autocomplete="current-password"></label>
+  <p class="gm-msg" id="lkMsg" aria-live="polite"></p>
+  <div class="row"><button id="lkGo" class="ok">열기</button><button id="lkClose" class="ghost">나중에</button></div>
+  <button id="lkOwn" class="ghost wide">내 API 키로 쓰기</button>
+  <p class="gm-note">비밀번호 없이도 기록은 쓸 수 있어요. 사진 읽기만 안 돼요.</p>
+</dialog>
 <dialog id="gmDlg" class="gm" aria-labelledby="gmT">
   <h3 id="gmT">제미나이 설정</h3>
-  <p>사진 읽기는 내 제미나이 API 키로 돌아가요. 키는 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에서 만들 수 있어요.</p>
+  <p>사진 읽기는 제미나이 API 키로 돌아가요. 키는 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에서 만들 수 있어요.</p>
   <label>API 키<input id="gmKey" type="password" autocomplete="off" spellcheck="false" placeholder="AI Studio에서 복사한 키"></label>
   <label>빠른 모델 <small>(소비기한 날짜, 분류 읽기)</small><select id="gmQuick"></select></label>
   <label>정확한 모델 <small>(재고 목록, 매대·보루 세기)</small><select id="gmMain"></select></label>
   <p class="gm-msg" id="gmMsg" aria-live="polite"></p>
   <div class="row"><button id="gmSave" class="ok">확인하고 저장</button><button id="gmClose" class="ghost">닫기</button></div>
   <button id="gmForget" class="ghost wide">이 기기에서 키 지우기</button>
-  <p class="gm-note">키와 기록은 이 기기 브라우저에만 저장돼요. 다른 사람과 같이 쓰는 기기에서는 키를 넣지 마세요. 무료 등급에서는 구글이 보낸 사진과 글을 서비스 개선에 쓸 수 있어요.</p>
+  <details id="gmShare" class="gm-share">
+    <summary>동료와 같이 쓰기 (키 주인만)</summary>
+    <p>위에 넣은 내 키를 비밀번호로 잠근 암호문을 만들어요. 이 암호문을 페이지에 넣으면 비밀번호를 아는 사람만 내 키로 사진을 읽을 수 있어요.</p>
+    <label>비밀번호 <small>(10자 이상)</small><input id="shPw" type="password" autocomplete="new-password"></label>
+    <label>비밀번호 다시<input id="shPw2" type="password" autocomplete="new-password"></label>
+    <button id="shMake" class="ghost wide">암호문 만들기</button>
+    <div id="shOut" hidden>
+      <textarea id="shBlob" readonly rows="4" aria-label="암호문"></textarea>
+      <button id="shCopy" class="ghost wide">복사</button>
+    </div>
+  </details>
+  <p class="gm-note">키와 기록은 이 기기 브라우저에만 저장돼요. 무료 등급에서는 구글이 보낸 사진과 글을 서비스 개선에 쓸 수 있어요.</p>
 </dialog>
 <p class="note" id="note">기록은 이 기기 브라우저에만 저장돼요. 사진은 읽을 때만 제미나이로 보내고 저장하지 않아요.</p>
 </main>
 
 <script>
-/* GitHub Pages build: photos are read with the Gemini API (the user's own key, kept in this browser only).
+/* GitHub Pages build: photos are read with the Gemini API.
    It stands in for the claude.ai page runtime: "sample" talks to Gemini; db and user are absent,
-   so the app keeps its records in this browser (localStorage). */
+   so the app keeps its records in this browser (localStorage).
+   The key is either the viewer's own, or a shared one locked with a password (VAULT, filled in by build_gh.py):
+   the page is public, so only the encrypted key is in it, and a coworker unlocks it once per device. */
 (() => {
   const API = 'https://generativelanguage.googleapis.com/v1beta';
-  const K = { key: 'gm-key', quick: 'gm-quick', main: 'gm-main' };
+  const VAULT = '';
+  const K = { key: 'gm-key', quick: 'gm-quick', main: 'gm-main', shared: 'gm-shared' };
   const get = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+  const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch { return false; } };
   const FALLBACK = { quick: 'gemini-2.5-flash-lite', main: 'gemini-2.5-flash' };
   const model = tier => (tier === 'quick' ? get(K.quick) || FALLBACK.quick : get(K.main) || FALLBACK.main).replace(/^models\//, '');
 
+  /* a shared key unlocked from an older vault (the owner changed the key or the password) is dropped */
+  if (get(K.shared) && get(K.shared) !== VAULT.slice(-24)) { put(K.key, null); put(K.shared, null); }
+
+  /* ---------- password lock: PBKDF2-SHA256 (600k rounds) + AES-GCM ---------- */
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const toB64 = u8 => btoa(String.fromCharCode(...u8));
+  const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const derive = (pw, salt) => crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey'])
+    .then(base => crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']));
+  async function lock(secret, pw) {
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await derive(pw, salt), enc.encode(secret)));
+    const all = new Uint8Array(28 + ct.length); all.set(salt); all.set(iv, 16); all.set(ct, 28);
+    return 'gv1.' + toB64(all);
+  }
+  async function unlock(blob, pw) {
+    const all = fromB64(blob.replace(/^gv1\./, ''));
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(16, 28) }, await derive(pw, all.slice(0, 16)), all.slice(28));
+    return dec.decode(pt);
+  }
+  const hasVault = /^gv1\./.test(VAULT);
+
+  /* ---------- Gemini ---------- */
   const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
   const fail = (code, message) => Object.assign(new Error(message || code), { code });
 
@@ -353,13 +404,14 @@ li.done .nm{text-decoration:line-through;color:var(--mut)}
 
   window.claude = { use: async name => name === 'sample' ? (get(K.key) ? sample : null) : null };
 
-  /* ---------- settings dialog ---------- */
+  /* ---------- dialogs ---------- */
   async function listModels(key) {
     const res = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } });
     if (!res.ok) { let m = ''; try { m = (await res.json())?.error?.message || ''; } catch {} throw fail(res.status === 429 ? 'rate_limited' : 'bad_key', m); }
     const j = await res.json();
+    /* only Flash and Flash-Lite: they have a free tier; Pro models mostly do not */
     return (j.models || [])
-      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name) && !/tts|image|audio|live|embed|vision-only/i.test(m.name))
+      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini.*flash/i.test(m.name) && !/tts|image|audio|live|embed|thinking/i.test(m.name))
       .map(m => ({ id: m.name.replace(/^models\//, ''), label: m.displayName || m.name }));
   }
   /* newest stable model of a family: higher version first, previews and experiments last */
@@ -367,19 +419,41 @@ li.done .nm{text-decoration:line-through;color:var(--mut)}
     .sort((a, b) => (/preview|exp/.test(a.id) - /preview|exp/.test(b.id)) || (parseFloat(b.id.match(/\d+(\.\d+)?/)?.[0] || 0) - parseFloat(a.id.match(/\d+(\.\d+)?/)?.[0] || 0)))[0]?.id;
 
   document.addEventListener('DOMContentLoaded', () => {
-    const $ = id => document.getElementById(id), dlg = $('gmDlg');
+    const $ = id => document.getElementById(id), dlg = $('gmDlg'), lk = $('gmLock');
+    const reload = (msgEl, text) => { msgEl.textContent = text; setTimeout(() => location.reload(), 400); };
+    const shared = () => !!get(K.shared);
     const fill = (sel, list, cur) => {
       sel.innerHTML = list.map(m => `<option value="${m.id}">${m.id}</option>`).join('');
       if (cur && !list.some(m => m.id === cur)) sel.insertAdjacentHTML('afterbegin', `<option value="${cur}">${cur}</option>`);
       sel.value = cur || sel.options[0]?.value || '';
     };
-    const open = () => {
-      $('gmKey').value = get(K.key);
+
+    /* coworker: unlock the shared key with the password */
+    const openLock = () => { $('lkPw').value = ''; $('lkMsg').textContent = ''; lk.showModal(); setTimeout(() => $('lkPw').focus(), 50); };
+    $('lkGo').onclick = async () => {
+      const pw = $('lkPw').value; if (!pw) { $('lkMsg').textContent = '비밀번호를 넣어 주세요.'; return; }
+      $('lkMsg').textContent = '확인하는 중…'; $('lkGo').disabled = true;
+      try {
+        const key = await unlock(VAULT, pw);
+        put(K.key, key); put(K.shared, VAULT.slice(-24));
+        reload($('lkMsg'), '열렸어요. 다시 여는 중…');
+      } catch { $('lkMsg').textContent = '비밀번호가 맞지 않아요.'; $('lkGo').disabled = false; }
+    };
+    $('lkPw').onkeydown = e => { if (e.key === 'Enter') $('lkGo').click(); };
+    $('lkOwn').onclick = () => { lk.close(); open(); };
+    $('lkClose').onclick = () => lk.close();
+
+    /* settings */
+    function open() {
+      $('gmKey').value = shared() ? '' : get(K.key);
+      $('gmKey').placeholder = shared() ? '같이 쓰는 키 사용 중 (내 키로 바꾸려면 입력)' : 'AI Studio에서 복사한 키';
       fill($('gmQuick'), [], get(K.quick) || FALLBACK.quick); fill($('gmMain'), [], get(K.main) || FALLBACK.main);
       $('gmMsg').textContent = get(K.key) ? '' : 'API 키를 넣고 "확인하고 저장"을 누르면 사진 읽기를 쓸 수 있어요.';
+      $('gmShare').hidden = shared();
+      $('shOut').hidden = true;
       dlg.showModal();
       if (get(K.key)) refresh(get(K.key), true);
-    };
+    }
     async function refresh(key, quiet) {
       $('gmMsg').textContent = '모델 목록을 불러오는 중이에요…';
       try {
@@ -387,33 +461,44 @@ li.done .nm{text-decoration:line-through;color:var(--mut)}
         if (!list.length) throw fail('error', '쓸 수 있는 모델이 없어요');
         fill($('gmQuick'), list, get(K.quick) || pick(list, /flash-lite/) || FALLBACK.quick);
         fill($('gmMain'), list, get(K.main) || pick(list, /flash/, /lite/) || FALLBACK.main);
-        $('gmMsg').textContent = quiet ? '연결돼 있어요.' : '';
+        $('gmMsg').textContent = quiet ? (shared() ? '같이 쓰는 키로 연결돼 있어요.' : '연결돼 있어요.') : '';
         return true;
       } catch (e) {
-        $('gmMsg').textContent = e.code === 'bad_key' ? 'API 키가 맞지 않아요. AI Studio에서 키를 다시 복사해 주세요.' : e.code === 'rate_limited' ? '잠시 사용량이 많아요. 조금 뒤 다시 눌러 주세요.' : '연결하지 못했어요. 인터넷 연결을 확인해 주세요.';
+        $('gmMsg').textContent = e.code === 'bad_key' ? 'API 키가 맞지 않아요. AI Studio에서 키를 다시 복사해 주세요.' : e.code === 'rate_limited' ? '무료 한도에 닿았어요. 조금 뒤 다시 눌러 주세요.' : '연결하지 못했어요. 인터넷 연결을 확인해 주세요.';
         return false;
       }
     }
     $('gear').onclick = open;
     $('gmClose').onclick = () => dlg.close();
     $('gmSave').onclick = async () => {
-      const key = $('gmKey').value.trim();
+      const typed = $('gmKey').value.trim();
+      const key = typed || get(K.key);
       if (!key) { $('gmMsg').textContent = 'API 키를 넣어 주세요.'; return; }
-      const fresh = key !== get(K.key);
-      if (fresh && !(await refresh(key))) return;
-      try {
-        localStorage.setItem(K.key, key);
-        localStorage.setItem(K.quick, $('gmQuick').value); localStorage.setItem(K.main, $('gmMain').value);
-      } catch { $('gmMsg').textContent = '이 브라우저에 저장하지 못했어요.'; return; }
-      $('gmMsg').textContent = '저장했어요. 다시 여는 중…';
-      setTimeout(() => location.reload(), 400);
+      if (typed && typed !== get(K.key) && !(await refresh(typed))) return;
+      if (!put(K.key, key) || !put(K.quick, $('gmQuick').value) || !put(K.main, $('gmMain').value)) { $('gmMsg').textContent = '이 브라우저에 저장하지 못했어요.'; return; }
+      if (typed) put(K.shared, null);
+      reload($('gmMsg'), '저장했어요. 다시 여는 중…');
     };
-    $('gmForget').onclick = () => {
-      try { [K.key, K.quick, K.main].forEach(k => localStorage.removeItem(k)); } catch {}
-      $('gmMsg').textContent = '키를 지웠어요. 다시 여는 중…';
-      setTimeout(() => location.reload(), 400);
+    $('gmForget').onclick = () => { [K.key, K.quick, K.main, K.shared].forEach(k => put(k, null)); reload($('gmMsg'), '키를 지웠어요. 다시 여는 중…'); };
+
+    /* owner: make the locked key that goes into the page */
+    $('shMake').onclick = async () => {
+      const key = $('gmKey').value.trim() || (shared() ? '' : get(K.key)), pw = $('shPw').value, pw2 = $('shPw2').value;
+      if (!key) { $('gmMsg').textContent = '위에 내 API 키를 먼저 넣어 주세요.'; return; }
+      if (pw.length < 10) { $('gmMsg').textContent = '비밀번호는 10자 이상으로 해 주세요. 페이지가 공개라 짧으면 뚫릴 수 있어요.'; return; }
+      if (pw !== pw2) { $('gmMsg').textContent = '비밀번호 두 칸이 달라요.'; return; }
+      $('gmMsg').textContent = '만드는 중…';
+      const blob = await lock(key, pw);
+      if ((await unlock(blob, pw)) !== key) { $('gmMsg').textContent = '만들지 못했어요. 다시 눌러 주세요.'; return; }
+      $('shBlob').value = blob; $('shOut').hidden = false;
+      $('gmMsg').textContent = '암호문을 만들었어요. 복사해서 Claude에게 주거나 artifact/gh_vault.txt에 넣어 주세요.';
     };
-    if (!get(K.key)) setTimeout(open, 300);
+    $('shCopy').onclick = async () => {
+      try { await navigator.clipboard.writeText($('shBlob').value); $('shCopy').textContent = '복사했어요'; }
+      catch { $('shBlob').select(); $('shCopy').textContent = '길게 눌러 복사하세요'; }
+    };
+
+    if (!get(K.key)) setTimeout(hasVault ? openLock : open, 300);
   });
 })();
 </script>
@@ -654,7 +739,7 @@ JSON 객체 하나로만 답하세요: {"name":..., "price":..., "expiry":..., "
     msg(m);
   } catch (e) {
     if (e?.code === 'not_granted') { sample = null; drawThumbs(); msg('AI 사용이 허용되지 않아 직접 입력해 주세요.'); }
-    else if (e?.code === 'rate_limited') msg('잠시 사용량이 많아요. 조금 뒤 "AI로 읽기"를 다시 눌러 주세요.');
+    else if (e?.code === 'rate_limited') msg('무료 한도에 닿았어요(분당 또는 하루 한도, 하루 한도는 오후 5시쯤 초기화). 조금 뒤 "AI로 읽기"를 다시 눌러 주세요.');
     else msg('읽는 중 문제가 생겼어요. 다시 눌러 보거나 직접 입력해 주세요.');
   } finally { reading = false; $('bAI').disabled = false; }
 }
@@ -1010,7 +1095,7 @@ JSON 하나로만 답하세요: {"path":["국산담배","일반담배"],"sure":t
     const dup = Object.values(tSess).some(x => norm(x.label) === norm(label));
     tMsg(`분류 이름을 "${label}"(으)로 적었어요 (화면: ${path.join(' > ')}).${v?.sure === false ? ' 확실하지 않으니 맞는지 확인해 주세요.' : ''}${dup ? ' 같은 이름의 분류가 이미 있어요.' : ''} 이제 영수증을 찍어 주세요.`);
   } catch (e) {
-    if (e?.code === 'rate_limited') tMsg('잠시 사용량이 많아요. 조금 뒤 다시 찍어 주세요.');
+    if (e?.code === 'rate_limited') tMsg('무료 한도에 닿았어요(분당 또는 하루 한도, 하루 한도는 오후 5시쯤 초기화). 조금 뒤 다시 찍어 주세요.');
     else tMsg('읽는 중 문제가 생겼어요. 다시 찍거나 분류 이름을 직접 적어 주세요.');
   }
 }
@@ -1055,7 +1140,7 @@ JSON 하나로만 답하세요: {"source":"pos","items":[{"name":"...","qty":0,"
       if (!cats.length && Array.isArray(v?.category)) cats.push(...v.category.map(c => String(c || '').slice(0, 20)).filter(Boolean));
     }
   } catch (e) {
-    tMsg(e?.code === 'rate_limited' ? '잠시 사용량이 많아요. 사진은 그대로 있으니 조금 뒤 다시 눌러 주세요.' : '읽는 중 문제가 생겼어요. 사진은 그대로 있으니 다시 눌러 주세요.');
+    tMsg(e?.code === 'rate_limited' ? '무료 한도에 닿았어요(분당 또는 하루 한도, 하루 한도는 오후 5시쯤 초기화). 사진은 그대로 있으니 조금 뒤 다시 눌러 주세요.' : '읽는 중 문제가 생겼어요. 사진은 그대로 있으니 다시 눌러 주세요.');
     $('tRead').disabled = false; return;
   }
   $('tRead').disabled = false;
@@ -1233,7 +1318,7 @@ JSON 하나로만 답하세요: {"counts":[{"name":"목록 이름 또는 null","
     }
     showReview(kind, merged, dups);
   } catch (e) {
-    if (e?.code === 'rate_limited') tMsg('잠시 사용량이 많아요. 조금 뒤 다시 찍어 주세요.');
+    if (e?.code === 'rate_limited') tMsg('무료 한도에 닿았어요(분당 또는 하루 한도, 하루 한도는 오후 5시쯤 초기화). 조금 뒤 다시 찍어 주세요.');
     else tMsg('세는 중 문제가 생겼어요. 다시 찍어 주세요.');
   }
 }
