@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인스타 세이버</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fafafa,#0e0e10);--ink:light-dark(#18181b,#f4f4f5);--mut:light-dark(#71717a,#a1a1aa);--line:light-dark(#e4e4e7,#27272a);--card:light-dark(#fff,#18181b);--acc:#d6249f;--acc2:#fd5949}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:48px 20px 80px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:-.02em}
+h1 span{background:linear-gradient(90deg,var(--acc2),var(--acc),#285aeb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:0 0 28px}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;padding:14px 16px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input:focus{outline:2px solid var(--acc);outline-offset:-1px}
+button{padding:0 20px;font-size:16px;font-weight:700;border:0;border-radius:12px;color:#fff;background:linear-gradient(90deg,var(--acc2),var(--acc));cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;margin-top:8px}
+.ghost{background:none;color:var(--mut);border:1px solid var(--line);padding:8px 14px;font-size:14px;font-weight:500}
+#msg{margin:20px 0 0;min-height:1.4em;color:var(--mut)}
+#msg.err{color:#e11d48}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card .media{aspect-ratio:4/5;background:var(--line);display:block;width:100%;object-fit:cover}
+.card .foot{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;font-size:13px;color:var(--mut)}
+.card a{color:#fff;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;padding:7px 12px;border-radius:8px}
+#all{display:none;margin-top:16px}
+.note{margin-top:40px;font-size:13px;color:var(--mut);line-height:1.6;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1><span>인스타 세이버</span></h1>
+  <p class="sub">공개 게시물·릴스 주소를 붙여넣으면 사진과 영상을 원본으로 저장해요.</p>
+
+  <form id="f">
+    <input id="u" type="url" placeholder="https://www.instagram.com/p/…" autocomplete="off" required>
+    <button id="go">불러오기</button>
+  </form>
+  <div class="row"><button type="button" class="ghost" id="paste">클립보드에서 붙여넣기</button></div>
+
+  <p id="msg" role="status"></p>
+  <button id="all" type="button">전체 저장</button>
+  <div id="grid"></div>
+
+  <p class="note">본인 게시물이나 저작자에게 허락받은 콘텐츠만 저장해 주세요. 비공개 계정은 불러올 수 없어요.
+  저장한 미디어의 저작권은 원작자에게 있어요.</p>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const msg = (t, err) => { $('#msg').textContent = t; $('#msg').className = err ? 'err' : ''; };
+const mediaUrl = (u, name, dl) =>
+  '/api/media?u=' + encodeURIComponent(u) + (name ? '&name=' + encodeURIComponent(name) : '') + (dl ? '&dl=1' : '');
+let items = [];
+
+$('#paste').onclick = async () => {
+  try { $('#u').value = (await navigator.clipboard.readText()).trim(); $('#f').requestSubmit(); }
+  catch { msg('클립보드를 읽을 수 없어요. 직접 붙여넣어 주세요.', true); }
+};
+
+$('#f').onsubmit = async e => {
+  e.preventDefault();
+  $('#go').disabled = true; $('#grid').innerHTML = ''; $('#all').style.display = 'none';
+  msg('불러오는 중…');
+  try {
+    const r = await fetch('/api/info', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                         body: JSON.stringify({url: $('#u').value})});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || '불러오지 못했어요.');
+    items = d.items;
+    msg(`${items[0].user ? '@' + items[0].user + ' · ' : ''}${items.length}개를 찾았어요.`);
+    items.forEach((it, i) => {
+      const c = document.createElement('div'); c.className = 'card';
+      let m;
+      if (it.type === 'video') {
+        m = document.createElement('video');
+        m.src = mediaUrl(it.url); m.controls = true; m.preload = 'metadata'; m.playsInline = true;
+        if (it.thumb) m.poster = mediaUrl(it.thumb);
+      } else {
+        m = document.createElement('img'); m.src = mediaUrl(it.thumb || it.url); m.loading = 'lazy'; m.alt = '';
+      }
+      m.className = 'media';
+      const foot = document.createElement('div'); foot.className = 'foot';
+      foot.innerHTML = `<span>${i + 1}. ${it.type === 'video' ? '영상' : '사진'} · ${it.ext.toUpperCase()}</span>`;
+      const a = document.createElement('a'); a.textContent = '저장'; a.href = mediaUrl(it.url, it.name, true);
+      foot.append(a); c.append(m, foot); $('#grid').append(c);
+    });
+    if (items.length > 1) $('#all').style.display = 'block';
+  } catch (err) { msg(err.message, true); }
+  finally { $('#go').disabled = false; }
+};
+
+$('#all').onclick = async () => {
+  for (const it of items) {
+    const a = document.createElement('a'); a.href = mediaUrl(it.url, it.name, true);
+    document.body.append(a); a.click(); a.remove();
+    await new Promise(r => setTimeout(r, 600));
+  }
+};
+</script>
+</body>
+</html>
